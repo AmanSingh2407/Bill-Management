@@ -14,6 +14,7 @@ import '../../features/customers/presentation/customer_detail_screen.dart';
 import '../../features/customers/presentation/customer_form_screen.dart';
 import '../../features/customers/presentation/customers_screen.dart';
 import '../../features/dashboard/presentation/home_screen.dart';
+import '../../features/invoices/presentation/invoice_detail_screen.dart';
 import '../../features/invoices/presentation/invoice_prep_screen.dart';
 import '../../features/invoices/presentation/invoices_list_screen.dart';
 import '../../features/invoices/presentation/payments_screen.dart';
@@ -217,6 +218,17 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/invoices/new',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, __) => const InvoicePrepScreen(),
+      ),
+      GoRoute(
+        path: '/invoices/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, state) =>
+            InvoiceDetailScreen(invoiceId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/quotations',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const InvoicesListScreen(initialTypeFilter: 'QUOTATION'),
       ),
       GoRoute(
         path: '/quotations/new',

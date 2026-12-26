@@ -549,7 +549,9 @@ void main() {
 
       await upgradedDb.close();
     } finally {
-      await tmpDir.delete(recursive: true);
+      try {
+        await tmpDir.delete(recursive: true);
+      } catch (_) {}
     }
   });
 }

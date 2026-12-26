@@ -653,6 +653,8 @@ class SyncRepository {
               isTaxInclusive: Value((r['is_tax_inclusive'] as int? ?? 0) == 1),
               subtotalPaise: Value((r['subtotal_paise'] as num?)?.toInt() ?? 0),
               itemDiscountPaise: Value((r['item_discount_paise'] as num?)?.toInt() ?? 0),
+              discountType: Value((r['discount_type'] as String?) ?? 'AMOUNT'),
+              discountValue: Value((r['discount_value'] as num?)?.toInt() ?? 0),
               invoiceDiscountPaise: Value((r['invoice_discount_paise'] as num?)?.toInt() ?? 0),
               taxablePaise: Value((r['taxable_paise'] as num?)?.toInt() ?? 0),
               cgstPaise: Value((r['cgst_paise'] as num?)?.toInt() ?? 0),
@@ -666,6 +668,12 @@ class SyncRepository {
               balancePaise: Value((r['balance_paise'] as num?)?.toInt() ?? 0),
               notes: Value(r['notes'] as String?),
               terms: Value(r['terms'] as String?),
+              validityDate: Value(r['validity_date'] != null
+                  ? DateTime.tryParse('${r['validity_date']}')
+                  : null),
+              referenceInvoiceId: Value(r['reference_invoice_id'] as String?),
+              convertedFromId: Value(r['converted_from_id'] as String?),
+              creditDebitReason: Value(r['credit_debit_reason'] as String?),
               customerSnapshotJson: Value(r['customer_snapshot_json'] is String
                   ? r['customer_snapshot_json'] as String
                   : (r['customer_snapshot_json'] != null
@@ -676,6 +684,13 @@ class SyncRepository {
                   : (r['business_snapshot_json'] != null
                       ? jsonEncode(r['business_snapshot_json'])
                       : null)),
+              finalizedAt: Value(r['finalized_at'] != null
+                  ? DateTime.tryParse('${r['finalized_at']}')
+                  : null),
+              cancelledAt: Value(r['cancelled_at'] != null
+                  ? DateTime.tryParse('${r['cancelled_at']}')
+                  : null),
+              cancelReason: Value(r['cancel_reason'] as String?),
               version: Value((r['version'] as num?)?.toInt() ?? 1),
               syncStatus: const Value('SYNCED'),
               deletedAt: Value(
@@ -705,8 +720,11 @@ class SyncRepository {
               unitCode: Value(r['unit_code'] as String?),
               quantity: Value(double.tryParse('${r['quantity'] ?? 1}') ?? 1.0),
               unitPricePaise: Value((r['unit_price_paise'] as num?)?.toInt() ?? 0),
+              discountType: Value((r['discount_type'] as String?) ?? 'AMOUNT'),
+              discountValue: Value((r['discount_value'] as num?)?.toInt() ?? 0),
               discountPaise: Value((r['discount_paise'] as num?)?.toInt() ?? 0),
               isTaxInclusive: Value((r['is_tax_inclusive'] as int? ?? 0) == 1),
+              isExempt: Value((r['is_exempt'] as int? ?? 0) == 1),
               gstRateBps: Value((r['tax_rate_bps'] as num?)?.toInt() ?? 0),
               taxablePaise: Value((r['taxable_paise'] as num?)?.toInt() ?? 0),
               cgstPaise: Value((r['cgst_paise'] as num?)?.toInt() ?? 0),

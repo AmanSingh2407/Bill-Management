@@ -8784,6 +8784,22 @@ class $LocalInvoicesTable extends LocalInvoices
       type: DriftSqlType.int,
       requiredDuringInsert: false,
       defaultValue: const Constant(0));
+  static const VerificationMeta _discountTypeMeta =
+      const VerificationMeta('discountType');
+  @override
+  late final GeneratedColumn<String> discountType = GeneratedColumn<String>(
+      'discount_type', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('AMOUNT'));
+  static const VerificationMeta _discountValueMeta =
+      const VerificationMeta('discountValue');
+  @override
+  late final GeneratedColumn<int> discountValue = GeneratedColumn<int>(
+      'discount_value', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
   static const VerificationMeta _invoiceDiscountPaiseMeta =
       const VerificationMeta('invoiceDiscountPaise');
   @override
@@ -8882,6 +8898,30 @@ class $LocalInvoicesTable extends LocalInvoices
   late final GeneratedColumn<String> terms = GeneratedColumn<String>(
       'terms', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _validityDateMeta =
+      const VerificationMeta('validityDate');
+  @override
+  late final GeneratedColumn<DateTime> validityDate = GeneratedColumn<DateTime>(
+      'validity_date', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _referenceInvoiceIdMeta =
+      const VerificationMeta('referenceInvoiceId');
+  @override
+  late final GeneratedColumn<String> referenceInvoiceId =
+      GeneratedColumn<String>('reference_invoice_id', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _convertedFromIdMeta =
+      const VerificationMeta('convertedFromId');
+  @override
+  late final GeneratedColumn<String> convertedFromId = GeneratedColumn<String>(
+      'converted_from_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _creditDebitReasonMeta =
+      const VerificationMeta('creditDebitReason');
+  @override
+  late final GeneratedColumn<String> creditDebitReason =
+      GeneratedColumn<String>('credit_debit_reason', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
   static const VerificationMeta _customerSnapshotJsonMeta =
       const VerificationMeta('customerSnapshotJson');
   @override
@@ -8894,6 +8934,36 @@ class $LocalInvoicesTable extends LocalInvoices
   late final GeneratedColumn<String> businessSnapshotJson =
       GeneratedColumn<String>('business_snapshot_json', aliasedName, true,
           type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _templateSnapshotJsonMeta =
+      const VerificationMeta('templateSnapshotJson');
+  @override
+  late final GeneratedColumn<String> templateSnapshotJson =
+      GeneratedColumn<String>('template_snapshot_json', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _taxSummaryJsonMeta =
+      const VerificationMeta('taxSummaryJson');
+  @override
+  late final GeneratedColumn<String> taxSummaryJson = GeneratedColumn<String>(
+      'tax_summary_json', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _finalizedAtMeta =
+      const VerificationMeta('finalizedAt');
+  @override
+  late final GeneratedColumn<DateTime> finalizedAt = GeneratedColumn<DateTime>(
+      'finalized_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _cancelledAtMeta =
+      const VerificationMeta('cancelledAt');
+  @override
+  late final GeneratedColumn<DateTime> cancelledAt = GeneratedColumn<DateTime>(
+      'cancelled_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _cancelReasonMeta =
+      const VerificationMeta('cancelReason');
+  @override
+  late final GeneratedColumn<String> cancelReason = GeneratedColumn<String>(
+      'cancel_reason', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   static const VerificationMeta _versionMeta =
       const VerificationMeta('version');
   @override
@@ -8960,6 +9030,8 @@ class $LocalInvoicesTable extends LocalInvoices
         isTaxInclusive,
         subtotalPaise,
         itemDiscountPaise,
+        discountType,
+        discountValue,
         invoiceDiscountPaise,
         taxablePaise,
         cgstPaise,
@@ -8973,8 +9045,17 @@ class $LocalInvoicesTable extends LocalInvoices
         balancePaise,
         notes,
         terms,
+        validityDate,
+        referenceInvoiceId,
+        convertedFromId,
+        creditDebitReason,
         customerSnapshotJson,
         businessSnapshotJson,
+        templateSnapshotJson,
+        taxSummaryJson,
+        finalizedAt,
+        cancelledAt,
+        cancelReason,
         version,
         localRevision,
         syncStatus,
@@ -9093,6 +9174,18 @@ class $LocalInvoicesTable extends LocalInvoices
           itemDiscountPaise.isAcceptableOrUnknown(
               data['item_discount_paise']!, _itemDiscountPaiseMeta));
     }
+    if (data.containsKey('discount_type')) {
+      context.handle(
+          _discountTypeMeta,
+          discountType.isAcceptableOrUnknown(
+              data['discount_type']!, _discountTypeMeta));
+    }
+    if (data.containsKey('discount_value')) {
+      context.handle(
+          _discountValueMeta,
+          discountValue.isAcceptableOrUnknown(
+              data['discount_value']!, _discountValueMeta));
+    }
     if (data.containsKey('invoice_discount_paise')) {
       context.handle(
           _invoiceDiscountPaiseMeta,
@@ -9159,6 +9252,30 @@ class $LocalInvoicesTable extends LocalInvoices
       context.handle(
           _termsMeta, terms.isAcceptableOrUnknown(data['terms']!, _termsMeta));
     }
+    if (data.containsKey('validity_date')) {
+      context.handle(
+          _validityDateMeta,
+          validityDate.isAcceptableOrUnknown(
+              data['validity_date']!, _validityDateMeta));
+    }
+    if (data.containsKey('reference_invoice_id')) {
+      context.handle(
+          _referenceInvoiceIdMeta,
+          referenceInvoiceId.isAcceptableOrUnknown(
+              data['reference_invoice_id']!, _referenceInvoiceIdMeta));
+    }
+    if (data.containsKey('converted_from_id')) {
+      context.handle(
+          _convertedFromIdMeta,
+          convertedFromId.isAcceptableOrUnknown(
+              data['converted_from_id']!, _convertedFromIdMeta));
+    }
+    if (data.containsKey('credit_debit_reason')) {
+      context.handle(
+          _creditDebitReasonMeta,
+          creditDebitReason.isAcceptableOrUnknown(
+              data['credit_debit_reason']!, _creditDebitReasonMeta));
+    }
     if (data.containsKey('customer_snapshot_json')) {
       context.handle(
           _customerSnapshotJsonMeta,
@@ -9170,6 +9287,36 @@ class $LocalInvoicesTable extends LocalInvoices
           _businessSnapshotJsonMeta,
           businessSnapshotJson.isAcceptableOrUnknown(
               data['business_snapshot_json']!, _businessSnapshotJsonMeta));
+    }
+    if (data.containsKey('template_snapshot_json')) {
+      context.handle(
+          _templateSnapshotJsonMeta,
+          templateSnapshotJson.isAcceptableOrUnknown(
+              data['template_snapshot_json']!, _templateSnapshotJsonMeta));
+    }
+    if (data.containsKey('tax_summary_json')) {
+      context.handle(
+          _taxSummaryJsonMeta,
+          taxSummaryJson.isAcceptableOrUnknown(
+              data['tax_summary_json']!, _taxSummaryJsonMeta));
+    }
+    if (data.containsKey('finalized_at')) {
+      context.handle(
+          _finalizedAtMeta,
+          finalizedAt.isAcceptableOrUnknown(
+              data['finalized_at']!, _finalizedAtMeta));
+    }
+    if (data.containsKey('cancelled_at')) {
+      context.handle(
+          _cancelledAtMeta,
+          cancelledAt.isAcceptableOrUnknown(
+              data['cancelled_at']!, _cancelledAtMeta));
+    }
+    if (data.containsKey('cancel_reason')) {
+      context.handle(
+          _cancelReasonMeta,
+          cancelReason.isAcceptableOrUnknown(
+              data['cancel_reason']!, _cancelReasonMeta));
     }
     if (data.containsKey('version')) {
       context.handle(_versionMeta,
@@ -9244,6 +9391,10 @@ class $LocalInvoicesTable extends LocalInvoices
           .read(DriftSqlType.int, data['${effectivePrefix}subtotal_paise'])!,
       itemDiscountPaise: attachedDatabase.typeMapping.read(
           DriftSqlType.int, data['${effectivePrefix}item_discount_paise'])!,
+      discountType: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}discount_type'])!,
+      discountValue: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}discount_value'])!,
       invoiceDiscountPaise: attachedDatabase.typeMapping.read(
           DriftSqlType.int, data['${effectivePrefix}invoice_discount_paise'])!,
       taxablePaise: attachedDatabase.typeMapping
@@ -9270,12 +9421,31 @@ class $LocalInvoicesTable extends LocalInvoices
           .read(DriftSqlType.string, data['${effectivePrefix}notes']),
       terms: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}terms']),
+      validityDate: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}validity_date']),
+      referenceInvoiceId: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}reference_invoice_id']),
+      convertedFromId: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}converted_from_id']),
+      creditDebitReason: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}credit_debit_reason']),
       customerSnapshotJson: attachedDatabase.typeMapping.read(
           DriftSqlType.string,
           data['${effectivePrefix}customer_snapshot_json']),
       businessSnapshotJson: attachedDatabase.typeMapping.read(
           DriftSqlType.string,
           data['${effectivePrefix}business_snapshot_json']),
+      templateSnapshotJson: attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}template_snapshot_json']),
+      taxSummaryJson: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}tax_summary_json']),
+      finalizedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}finalized_at']),
+      cancelledAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}cancelled_at']),
+      cancelReason: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}cancel_reason']),
       version: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
       localRevision: attachedDatabase.typeMapping
@@ -9316,6 +9486,8 @@ class LocalInvoice extends DataClass implements Insertable<LocalInvoice> {
   final bool isTaxInclusive;
   final int subtotalPaise;
   final int itemDiscountPaise;
+  final String discountType;
+  final int discountValue;
   final int invoiceDiscountPaise;
   final int taxablePaise;
   final int cgstPaise;
@@ -9329,8 +9501,17 @@ class LocalInvoice extends DataClass implements Insertable<LocalInvoice> {
   final int balancePaise;
   final String? notes;
   final String? terms;
+  final DateTime? validityDate;
+  final String? referenceInvoiceId;
+  final String? convertedFromId;
+  final String? creditDebitReason;
   final String? customerSnapshotJson;
   final String? businessSnapshotJson;
+  final String? templateSnapshotJson;
+  final String? taxSummaryJson;
+  final DateTime? finalizedAt;
+  final DateTime? cancelledAt;
+  final String? cancelReason;
   final int version;
   final int localRevision;
   final String syncStatus;
@@ -9356,6 +9537,8 @@ class LocalInvoice extends DataClass implements Insertable<LocalInvoice> {
       required this.isTaxInclusive,
       required this.subtotalPaise,
       required this.itemDiscountPaise,
+      required this.discountType,
+      required this.discountValue,
       required this.invoiceDiscountPaise,
       required this.taxablePaise,
       required this.cgstPaise,
@@ -9369,8 +9552,17 @@ class LocalInvoice extends DataClass implements Insertable<LocalInvoice> {
       required this.balancePaise,
       this.notes,
       this.terms,
+      this.validityDate,
+      this.referenceInvoiceId,
+      this.convertedFromId,
+      this.creditDebitReason,
       this.customerSnapshotJson,
       this.businessSnapshotJson,
+      this.templateSnapshotJson,
+      this.taxSummaryJson,
+      this.finalizedAt,
+      this.cancelledAt,
+      this.cancelReason,
       required this.version,
       required this.localRevision,
       required this.syncStatus,
@@ -9410,6 +9602,8 @@ class LocalInvoice extends DataClass implements Insertable<LocalInvoice> {
     map['is_tax_inclusive'] = Variable<bool>(isTaxInclusive);
     map['subtotal_paise'] = Variable<int>(subtotalPaise);
     map['item_discount_paise'] = Variable<int>(itemDiscountPaise);
+    map['discount_type'] = Variable<String>(discountType);
+    map['discount_value'] = Variable<int>(discountValue);
     map['invoice_discount_paise'] = Variable<int>(invoiceDiscountPaise);
     map['taxable_paise'] = Variable<int>(taxablePaise);
     map['cgst_paise'] = Variable<int>(cgstPaise);
@@ -9427,11 +9621,38 @@ class LocalInvoice extends DataClass implements Insertable<LocalInvoice> {
     if (!nullToAbsent || terms != null) {
       map['terms'] = Variable<String>(terms);
     }
+    if (!nullToAbsent || validityDate != null) {
+      map['validity_date'] = Variable<DateTime>(validityDate);
+    }
+    if (!nullToAbsent || referenceInvoiceId != null) {
+      map['reference_invoice_id'] = Variable<String>(referenceInvoiceId);
+    }
+    if (!nullToAbsent || convertedFromId != null) {
+      map['converted_from_id'] = Variable<String>(convertedFromId);
+    }
+    if (!nullToAbsent || creditDebitReason != null) {
+      map['credit_debit_reason'] = Variable<String>(creditDebitReason);
+    }
     if (!nullToAbsent || customerSnapshotJson != null) {
       map['customer_snapshot_json'] = Variable<String>(customerSnapshotJson);
     }
     if (!nullToAbsent || businessSnapshotJson != null) {
       map['business_snapshot_json'] = Variable<String>(businessSnapshotJson);
+    }
+    if (!nullToAbsent || templateSnapshotJson != null) {
+      map['template_snapshot_json'] = Variable<String>(templateSnapshotJson);
+    }
+    if (!nullToAbsent || taxSummaryJson != null) {
+      map['tax_summary_json'] = Variable<String>(taxSummaryJson);
+    }
+    if (!nullToAbsent || finalizedAt != null) {
+      map['finalized_at'] = Variable<DateTime>(finalizedAt);
+    }
+    if (!nullToAbsent || cancelledAt != null) {
+      map['cancelled_at'] = Variable<DateTime>(cancelledAt);
+    }
+    if (!nullToAbsent || cancelReason != null) {
+      map['cancel_reason'] = Variable<String>(cancelReason);
     }
     map['version'] = Variable<int>(version);
     map['local_revision'] = Variable<int>(localRevision);
@@ -9476,6 +9697,8 @@ class LocalInvoice extends DataClass implements Insertable<LocalInvoice> {
       isTaxInclusive: Value(isTaxInclusive),
       subtotalPaise: Value(subtotalPaise),
       itemDiscountPaise: Value(itemDiscountPaise),
+      discountType: Value(discountType),
+      discountValue: Value(discountValue),
       invoiceDiscountPaise: Value(invoiceDiscountPaise),
       taxablePaise: Value(taxablePaise),
       cgstPaise: Value(cgstPaise),
@@ -9491,12 +9714,39 @@ class LocalInvoice extends DataClass implements Insertable<LocalInvoice> {
           notes == null && nullToAbsent ? const Value.absent() : Value(notes),
       terms:
           terms == null && nullToAbsent ? const Value.absent() : Value(terms),
+      validityDate: validityDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(validityDate),
+      referenceInvoiceId: referenceInvoiceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(referenceInvoiceId),
+      convertedFromId: convertedFromId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(convertedFromId),
+      creditDebitReason: creditDebitReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(creditDebitReason),
       customerSnapshotJson: customerSnapshotJson == null && nullToAbsent
           ? const Value.absent()
           : Value(customerSnapshotJson),
       businessSnapshotJson: businessSnapshotJson == null && nullToAbsent
           ? const Value.absent()
           : Value(businessSnapshotJson),
+      templateSnapshotJson: templateSnapshotJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(templateSnapshotJson),
+      taxSummaryJson: taxSummaryJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(taxSummaryJson),
+      finalizedAt: finalizedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(finalizedAt),
+      cancelledAt: cancelledAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cancelledAt),
+      cancelReason: cancelReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cancelReason),
       version: Value(version),
       localRevision: Value(localRevision),
       syncStatus: Value(syncStatus),
@@ -9531,6 +9781,8 @@ class LocalInvoice extends DataClass implements Insertable<LocalInvoice> {
       isTaxInclusive: serializer.fromJson<bool>(json['isTaxInclusive']),
       subtotalPaise: serializer.fromJson<int>(json['subtotalPaise']),
       itemDiscountPaise: serializer.fromJson<int>(json['itemDiscountPaise']),
+      discountType: serializer.fromJson<String>(json['discountType']),
+      discountValue: serializer.fromJson<int>(json['discountValue']),
       invoiceDiscountPaise:
           serializer.fromJson<int>(json['invoiceDiscountPaise']),
       taxablePaise: serializer.fromJson<int>(json['taxablePaise']),
@@ -9545,10 +9797,22 @@ class LocalInvoice extends DataClass implements Insertable<LocalInvoice> {
       balancePaise: serializer.fromJson<int>(json['balancePaise']),
       notes: serializer.fromJson<String?>(json['notes']),
       terms: serializer.fromJson<String?>(json['terms']),
+      validityDate: serializer.fromJson<DateTime?>(json['validityDate']),
+      referenceInvoiceId:
+          serializer.fromJson<String?>(json['referenceInvoiceId']),
+      convertedFromId: serializer.fromJson<String?>(json['convertedFromId']),
+      creditDebitReason:
+          serializer.fromJson<String?>(json['creditDebitReason']),
       customerSnapshotJson:
           serializer.fromJson<String?>(json['customerSnapshotJson']),
       businessSnapshotJson:
           serializer.fromJson<String?>(json['businessSnapshotJson']),
+      templateSnapshotJson:
+          serializer.fromJson<String?>(json['templateSnapshotJson']),
+      taxSummaryJson: serializer.fromJson<String?>(json['taxSummaryJson']),
+      finalizedAt: serializer.fromJson<DateTime?>(json['finalizedAt']),
+      cancelledAt: serializer.fromJson<DateTime?>(json['cancelledAt']),
+      cancelReason: serializer.fromJson<String?>(json['cancelReason']),
       version: serializer.fromJson<int>(json['version']),
       localRevision: serializer.fromJson<int>(json['localRevision']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
@@ -9579,6 +9843,8 @@ class LocalInvoice extends DataClass implements Insertable<LocalInvoice> {
       'isTaxInclusive': serializer.toJson<bool>(isTaxInclusive),
       'subtotalPaise': serializer.toJson<int>(subtotalPaise),
       'itemDiscountPaise': serializer.toJson<int>(itemDiscountPaise),
+      'discountType': serializer.toJson<String>(discountType),
+      'discountValue': serializer.toJson<int>(discountValue),
       'invoiceDiscountPaise': serializer.toJson<int>(invoiceDiscountPaise),
       'taxablePaise': serializer.toJson<int>(taxablePaise),
       'cgstPaise': serializer.toJson<int>(cgstPaise),
@@ -9592,8 +9858,17 @@ class LocalInvoice extends DataClass implements Insertable<LocalInvoice> {
       'balancePaise': serializer.toJson<int>(balancePaise),
       'notes': serializer.toJson<String?>(notes),
       'terms': serializer.toJson<String?>(terms),
+      'validityDate': serializer.toJson<DateTime?>(validityDate),
+      'referenceInvoiceId': serializer.toJson<String?>(referenceInvoiceId),
+      'convertedFromId': serializer.toJson<String?>(convertedFromId),
+      'creditDebitReason': serializer.toJson<String?>(creditDebitReason),
       'customerSnapshotJson': serializer.toJson<String?>(customerSnapshotJson),
       'businessSnapshotJson': serializer.toJson<String?>(businessSnapshotJson),
+      'templateSnapshotJson': serializer.toJson<String?>(templateSnapshotJson),
+      'taxSummaryJson': serializer.toJson<String?>(taxSummaryJson),
+      'finalizedAt': serializer.toJson<DateTime?>(finalizedAt),
+      'cancelledAt': serializer.toJson<DateTime?>(cancelledAt),
+      'cancelReason': serializer.toJson<String?>(cancelReason),
       'version': serializer.toJson<int>(version),
       'localRevision': serializer.toJson<int>(localRevision),
       'syncStatus': serializer.toJson<String>(syncStatus),
@@ -9622,6 +9897,8 @@ class LocalInvoice extends DataClass implements Insertable<LocalInvoice> {
           bool? isTaxInclusive,
           int? subtotalPaise,
           int? itemDiscountPaise,
+          String? discountType,
+          int? discountValue,
           int? invoiceDiscountPaise,
           int? taxablePaise,
           int? cgstPaise,
@@ -9635,8 +9912,17 @@ class LocalInvoice extends DataClass implements Insertable<LocalInvoice> {
           int? balancePaise,
           Value<String?> notes = const Value.absent(),
           Value<String?> terms = const Value.absent(),
+          Value<DateTime?> validityDate = const Value.absent(),
+          Value<String?> referenceInvoiceId = const Value.absent(),
+          Value<String?> convertedFromId = const Value.absent(),
+          Value<String?> creditDebitReason = const Value.absent(),
           Value<String?> customerSnapshotJson = const Value.absent(),
           Value<String?> businessSnapshotJson = const Value.absent(),
+          Value<String?> templateSnapshotJson = const Value.absent(),
+          Value<String?> taxSummaryJson = const Value.absent(),
+          Value<DateTime?> finalizedAt = const Value.absent(),
+          Value<DateTime?> cancelledAt = const Value.absent(),
+          Value<String?> cancelReason = const Value.absent(),
           int? version,
           int? localRevision,
           String? syncStatus,
@@ -9665,6 +9951,8 @@ class LocalInvoice extends DataClass implements Insertable<LocalInvoice> {
         isTaxInclusive: isTaxInclusive ?? this.isTaxInclusive,
         subtotalPaise: subtotalPaise ?? this.subtotalPaise,
         itemDiscountPaise: itemDiscountPaise ?? this.itemDiscountPaise,
+        discountType: discountType ?? this.discountType,
+        discountValue: discountValue ?? this.discountValue,
         invoiceDiscountPaise: invoiceDiscountPaise ?? this.invoiceDiscountPaise,
         taxablePaise: taxablePaise ?? this.taxablePaise,
         cgstPaise: cgstPaise ?? this.cgstPaise,
@@ -9678,12 +9966,32 @@ class LocalInvoice extends DataClass implements Insertable<LocalInvoice> {
         balancePaise: balancePaise ?? this.balancePaise,
         notes: notes.present ? notes.value : this.notes,
         terms: terms.present ? terms.value : this.terms,
+        validityDate:
+            validityDate.present ? validityDate.value : this.validityDate,
+        referenceInvoiceId: referenceInvoiceId.present
+            ? referenceInvoiceId.value
+            : this.referenceInvoiceId,
+        convertedFromId: convertedFromId.present
+            ? convertedFromId.value
+            : this.convertedFromId,
+        creditDebitReason: creditDebitReason.present
+            ? creditDebitReason.value
+            : this.creditDebitReason,
         customerSnapshotJson: customerSnapshotJson.present
             ? customerSnapshotJson.value
             : this.customerSnapshotJson,
         businessSnapshotJson: businessSnapshotJson.present
             ? businessSnapshotJson.value
             : this.businessSnapshotJson,
+        templateSnapshotJson: templateSnapshotJson.present
+            ? templateSnapshotJson.value
+            : this.templateSnapshotJson,
+        taxSummaryJson:
+            taxSummaryJson.present ? taxSummaryJson.value : this.taxSummaryJson,
+        finalizedAt: finalizedAt.present ? finalizedAt.value : this.finalizedAt,
+        cancelledAt: cancelledAt.present ? cancelledAt.value : this.cancelledAt,
+        cancelReason:
+            cancelReason.present ? cancelReason.value : this.cancelReason,
         version: version ?? this.version,
         localRevision: localRevision ?? this.localRevision,
         syncStatus: syncStatus ?? this.syncStatus,
@@ -9732,6 +10040,12 @@ class LocalInvoice extends DataClass implements Insertable<LocalInvoice> {
       itemDiscountPaise: data.itemDiscountPaise.present
           ? data.itemDiscountPaise.value
           : this.itemDiscountPaise,
+      discountType: data.discountType.present
+          ? data.discountType.value
+          : this.discountType,
+      discountValue: data.discountValue.present
+          ? data.discountValue.value
+          : this.discountValue,
       invoiceDiscountPaise: data.invoiceDiscountPaise.present
           ? data.invoiceDiscountPaise.value
           : this.invoiceDiscountPaise,
@@ -9759,12 +10073,37 @@ class LocalInvoice extends DataClass implements Insertable<LocalInvoice> {
           : this.balancePaise,
       notes: data.notes.present ? data.notes.value : this.notes,
       terms: data.terms.present ? data.terms.value : this.terms,
+      validityDate: data.validityDate.present
+          ? data.validityDate.value
+          : this.validityDate,
+      referenceInvoiceId: data.referenceInvoiceId.present
+          ? data.referenceInvoiceId.value
+          : this.referenceInvoiceId,
+      convertedFromId: data.convertedFromId.present
+          ? data.convertedFromId.value
+          : this.convertedFromId,
+      creditDebitReason: data.creditDebitReason.present
+          ? data.creditDebitReason.value
+          : this.creditDebitReason,
       customerSnapshotJson: data.customerSnapshotJson.present
           ? data.customerSnapshotJson.value
           : this.customerSnapshotJson,
       businessSnapshotJson: data.businessSnapshotJson.present
           ? data.businessSnapshotJson.value
           : this.businessSnapshotJson,
+      templateSnapshotJson: data.templateSnapshotJson.present
+          ? data.templateSnapshotJson.value
+          : this.templateSnapshotJson,
+      taxSummaryJson: data.taxSummaryJson.present
+          ? data.taxSummaryJson.value
+          : this.taxSummaryJson,
+      finalizedAt:
+          data.finalizedAt.present ? data.finalizedAt.value : this.finalizedAt,
+      cancelledAt:
+          data.cancelledAt.present ? data.cancelledAt.value : this.cancelledAt,
+      cancelReason: data.cancelReason.present
+          ? data.cancelReason.value
+          : this.cancelReason,
       version: data.version.present ? data.version.value : this.version,
       localRevision: data.localRevision.present
           ? data.localRevision.value
@@ -9798,6 +10137,8 @@ class LocalInvoice extends DataClass implements Insertable<LocalInvoice> {
           ..write('isTaxInclusive: $isTaxInclusive, ')
           ..write('subtotalPaise: $subtotalPaise, ')
           ..write('itemDiscountPaise: $itemDiscountPaise, ')
+          ..write('discountType: $discountType, ')
+          ..write('discountValue: $discountValue, ')
           ..write('invoiceDiscountPaise: $invoiceDiscountPaise, ')
           ..write('taxablePaise: $taxablePaise, ')
           ..write('cgstPaise: $cgstPaise, ')
@@ -9811,8 +10152,17 @@ class LocalInvoice extends DataClass implements Insertable<LocalInvoice> {
           ..write('balancePaise: $balancePaise, ')
           ..write('notes: $notes, ')
           ..write('terms: $terms, ')
+          ..write('validityDate: $validityDate, ')
+          ..write('referenceInvoiceId: $referenceInvoiceId, ')
+          ..write('convertedFromId: $convertedFromId, ')
+          ..write('creditDebitReason: $creditDebitReason, ')
           ..write('customerSnapshotJson: $customerSnapshotJson, ')
           ..write('businessSnapshotJson: $businessSnapshotJson, ')
+          ..write('templateSnapshotJson: $templateSnapshotJson, ')
+          ..write('taxSummaryJson: $taxSummaryJson, ')
+          ..write('finalizedAt: $finalizedAt, ')
+          ..write('cancelledAt: $cancelledAt, ')
+          ..write('cancelReason: $cancelReason, ')
           ..write('version: $version, ')
           ..write('localRevision: $localRevision, ')
           ..write('syncStatus: $syncStatus, ')
@@ -9843,6 +10193,8 @@ class LocalInvoice extends DataClass implements Insertable<LocalInvoice> {
         isTaxInclusive,
         subtotalPaise,
         itemDiscountPaise,
+        discountType,
+        discountValue,
         invoiceDiscountPaise,
         taxablePaise,
         cgstPaise,
@@ -9856,8 +10208,17 @@ class LocalInvoice extends DataClass implements Insertable<LocalInvoice> {
         balancePaise,
         notes,
         terms,
+        validityDate,
+        referenceInvoiceId,
+        convertedFromId,
+        creditDebitReason,
         customerSnapshotJson,
         businessSnapshotJson,
+        templateSnapshotJson,
+        taxSummaryJson,
+        finalizedAt,
+        cancelledAt,
+        cancelReason,
         version,
         localRevision,
         syncStatus,
@@ -9887,6 +10248,8 @@ class LocalInvoice extends DataClass implements Insertable<LocalInvoice> {
           other.isTaxInclusive == this.isTaxInclusive &&
           other.subtotalPaise == this.subtotalPaise &&
           other.itemDiscountPaise == this.itemDiscountPaise &&
+          other.discountType == this.discountType &&
+          other.discountValue == this.discountValue &&
           other.invoiceDiscountPaise == this.invoiceDiscountPaise &&
           other.taxablePaise == this.taxablePaise &&
           other.cgstPaise == this.cgstPaise &&
@@ -9900,8 +10263,17 @@ class LocalInvoice extends DataClass implements Insertable<LocalInvoice> {
           other.balancePaise == this.balancePaise &&
           other.notes == this.notes &&
           other.terms == this.terms &&
+          other.validityDate == this.validityDate &&
+          other.referenceInvoiceId == this.referenceInvoiceId &&
+          other.convertedFromId == this.convertedFromId &&
+          other.creditDebitReason == this.creditDebitReason &&
           other.customerSnapshotJson == this.customerSnapshotJson &&
           other.businessSnapshotJson == this.businessSnapshotJson &&
+          other.templateSnapshotJson == this.templateSnapshotJson &&
+          other.taxSummaryJson == this.taxSummaryJson &&
+          other.finalizedAt == this.finalizedAt &&
+          other.cancelledAt == this.cancelledAt &&
+          other.cancelReason == this.cancelReason &&
           other.version == this.version &&
           other.localRevision == this.localRevision &&
           other.syncStatus == this.syncStatus &&
@@ -9929,6 +10301,8 @@ class LocalInvoicesCompanion extends UpdateCompanion<LocalInvoice> {
   final Value<bool> isTaxInclusive;
   final Value<int> subtotalPaise;
   final Value<int> itemDiscountPaise;
+  final Value<String> discountType;
+  final Value<int> discountValue;
   final Value<int> invoiceDiscountPaise;
   final Value<int> taxablePaise;
   final Value<int> cgstPaise;
@@ -9942,8 +10316,17 @@ class LocalInvoicesCompanion extends UpdateCompanion<LocalInvoice> {
   final Value<int> balancePaise;
   final Value<String?> notes;
   final Value<String?> terms;
+  final Value<DateTime?> validityDate;
+  final Value<String?> referenceInvoiceId;
+  final Value<String?> convertedFromId;
+  final Value<String?> creditDebitReason;
   final Value<String?> customerSnapshotJson;
   final Value<String?> businessSnapshotJson;
+  final Value<String?> templateSnapshotJson;
+  final Value<String?> taxSummaryJson;
+  final Value<DateTime?> finalizedAt;
+  final Value<DateTime?> cancelledAt;
+  final Value<String?> cancelReason;
   final Value<int> version;
   final Value<int> localRevision;
   final Value<String> syncStatus;
@@ -9970,6 +10353,8 @@ class LocalInvoicesCompanion extends UpdateCompanion<LocalInvoice> {
     this.isTaxInclusive = const Value.absent(),
     this.subtotalPaise = const Value.absent(),
     this.itemDiscountPaise = const Value.absent(),
+    this.discountType = const Value.absent(),
+    this.discountValue = const Value.absent(),
     this.invoiceDiscountPaise = const Value.absent(),
     this.taxablePaise = const Value.absent(),
     this.cgstPaise = const Value.absent(),
@@ -9983,8 +10368,17 @@ class LocalInvoicesCompanion extends UpdateCompanion<LocalInvoice> {
     this.balancePaise = const Value.absent(),
     this.notes = const Value.absent(),
     this.terms = const Value.absent(),
+    this.validityDate = const Value.absent(),
+    this.referenceInvoiceId = const Value.absent(),
+    this.convertedFromId = const Value.absent(),
+    this.creditDebitReason = const Value.absent(),
     this.customerSnapshotJson = const Value.absent(),
     this.businessSnapshotJson = const Value.absent(),
+    this.templateSnapshotJson = const Value.absent(),
+    this.taxSummaryJson = const Value.absent(),
+    this.finalizedAt = const Value.absent(),
+    this.cancelledAt = const Value.absent(),
+    this.cancelReason = const Value.absent(),
     this.version = const Value.absent(),
     this.localRevision = const Value.absent(),
     this.syncStatus = const Value.absent(),
@@ -10012,6 +10406,8 @@ class LocalInvoicesCompanion extends UpdateCompanion<LocalInvoice> {
     this.isTaxInclusive = const Value.absent(),
     this.subtotalPaise = const Value.absent(),
     this.itemDiscountPaise = const Value.absent(),
+    this.discountType = const Value.absent(),
+    this.discountValue = const Value.absent(),
     this.invoiceDiscountPaise = const Value.absent(),
     this.taxablePaise = const Value.absent(),
     this.cgstPaise = const Value.absent(),
@@ -10025,8 +10421,17 @@ class LocalInvoicesCompanion extends UpdateCompanion<LocalInvoice> {
     this.balancePaise = const Value.absent(),
     this.notes = const Value.absent(),
     this.terms = const Value.absent(),
+    this.validityDate = const Value.absent(),
+    this.referenceInvoiceId = const Value.absent(),
+    this.convertedFromId = const Value.absent(),
+    this.creditDebitReason = const Value.absent(),
     this.customerSnapshotJson = const Value.absent(),
     this.businessSnapshotJson = const Value.absent(),
+    this.templateSnapshotJson = const Value.absent(),
+    this.taxSummaryJson = const Value.absent(),
+    this.finalizedAt = const Value.absent(),
+    this.cancelledAt = const Value.absent(),
+    this.cancelReason = const Value.absent(),
     this.version = const Value.absent(),
     this.localRevision = const Value.absent(),
     this.syncStatus = const Value.absent(),
@@ -10056,6 +10461,8 @@ class LocalInvoicesCompanion extends UpdateCompanion<LocalInvoice> {
     Expression<bool>? isTaxInclusive,
     Expression<int>? subtotalPaise,
     Expression<int>? itemDiscountPaise,
+    Expression<String>? discountType,
+    Expression<int>? discountValue,
     Expression<int>? invoiceDiscountPaise,
     Expression<int>? taxablePaise,
     Expression<int>? cgstPaise,
@@ -10069,8 +10476,17 @@ class LocalInvoicesCompanion extends UpdateCompanion<LocalInvoice> {
     Expression<int>? balancePaise,
     Expression<String>? notes,
     Expression<String>? terms,
+    Expression<DateTime>? validityDate,
+    Expression<String>? referenceInvoiceId,
+    Expression<String>? convertedFromId,
+    Expression<String>? creditDebitReason,
     Expression<String>? customerSnapshotJson,
     Expression<String>? businessSnapshotJson,
+    Expression<String>? templateSnapshotJson,
+    Expression<String>? taxSummaryJson,
+    Expression<DateTime>? finalizedAt,
+    Expression<DateTime>? cancelledAt,
+    Expression<String>? cancelReason,
     Expression<int>? version,
     Expression<int>? localRevision,
     Expression<String>? syncStatus,
@@ -10099,6 +10515,8 @@ class LocalInvoicesCompanion extends UpdateCompanion<LocalInvoice> {
       if (isTaxInclusive != null) 'is_tax_inclusive': isTaxInclusive,
       if (subtotalPaise != null) 'subtotal_paise': subtotalPaise,
       if (itemDiscountPaise != null) 'item_discount_paise': itemDiscountPaise,
+      if (discountType != null) 'discount_type': discountType,
+      if (discountValue != null) 'discount_value': discountValue,
       if (invoiceDiscountPaise != null)
         'invoice_discount_paise': invoiceDiscountPaise,
       if (taxablePaise != null) 'taxable_paise': taxablePaise,
@@ -10113,10 +10531,21 @@ class LocalInvoicesCompanion extends UpdateCompanion<LocalInvoice> {
       if (balancePaise != null) 'balance_paise': balancePaise,
       if (notes != null) 'notes': notes,
       if (terms != null) 'terms': terms,
+      if (validityDate != null) 'validity_date': validityDate,
+      if (referenceInvoiceId != null)
+        'reference_invoice_id': referenceInvoiceId,
+      if (convertedFromId != null) 'converted_from_id': convertedFromId,
+      if (creditDebitReason != null) 'credit_debit_reason': creditDebitReason,
       if (customerSnapshotJson != null)
         'customer_snapshot_json': customerSnapshotJson,
       if (businessSnapshotJson != null)
         'business_snapshot_json': businessSnapshotJson,
+      if (templateSnapshotJson != null)
+        'template_snapshot_json': templateSnapshotJson,
+      if (taxSummaryJson != null) 'tax_summary_json': taxSummaryJson,
+      if (finalizedAt != null) 'finalized_at': finalizedAt,
+      if (cancelledAt != null) 'cancelled_at': cancelledAt,
+      if (cancelReason != null) 'cancel_reason': cancelReason,
       if (version != null) 'version': version,
       if (localRevision != null) 'local_revision': localRevision,
       if (syncStatus != null) 'sync_status': syncStatus,
@@ -10146,6 +10575,8 @@ class LocalInvoicesCompanion extends UpdateCompanion<LocalInvoice> {
       Value<bool>? isTaxInclusive,
       Value<int>? subtotalPaise,
       Value<int>? itemDiscountPaise,
+      Value<String>? discountType,
+      Value<int>? discountValue,
       Value<int>? invoiceDiscountPaise,
       Value<int>? taxablePaise,
       Value<int>? cgstPaise,
@@ -10159,8 +10590,17 @@ class LocalInvoicesCompanion extends UpdateCompanion<LocalInvoice> {
       Value<int>? balancePaise,
       Value<String?>? notes,
       Value<String?>? terms,
+      Value<DateTime?>? validityDate,
+      Value<String?>? referenceInvoiceId,
+      Value<String?>? convertedFromId,
+      Value<String?>? creditDebitReason,
       Value<String?>? customerSnapshotJson,
       Value<String?>? businessSnapshotJson,
+      Value<String?>? templateSnapshotJson,
+      Value<String?>? taxSummaryJson,
+      Value<DateTime?>? finalizedAt,
+      Value<DateTime?>? cancelledAt,
+      Value<String?>? cancelReason,
       Value<int>? version,
       Value<int>? localRevision,
       Value<String>? syncStatus,
@@ -10187,6 +10627,8 @@ class LocalInvoicesCompanion extends UpdateCompanion<LocalInvoice> {
       isTaxInclusive: isTaxInclusive ?? this.isTaxInclusive,
       subtotalPaise: subtotalPaise ?? this.subtotalPaise,
       itemDiscountPaise: itemDiscountPaise ?? this.itemDiscountPaise,
+      discountType: discountType ?? this.discountType,
+      discountValue: discountValue ?? this.discountValue,
       invoiceDiscountPaise: invoiceDiscountPaise ?? this.invoiceDiscountPaise,
       taxablePaise: taxablePaise ?? this.taxablePaise,
       cgstPaise: cgstPaise ?? this.cgstPaise,
@@ -10200,8 +10642,17 @@ class LocalInvoicesCompanion extends UpdateCompanion<LocalInvoice> {
       balancePaise: balancePaise ?? this.balancePaise,
       notes: notes ?? this.notes,
       terms: terms ?? this.terms,
+      validityDate: validityDate ?? this.validityDate,
+      referenceInvoiceId: referenceInvoiceId ?? this.referenceInvoiceId,
+      convertedFromId: convertedFromId ?? this.convertedFromId,
+      creditDebitReason: creditDebitReason ?? this.creditDebitReason,
       customerSnapshotJson: customerSnapshotJson ?? this.customerSnapshotJson,
       businessSnapshotJson: businessSnapshotJson ?? this.businessSnapshotJson,
+      templateSnapshotJson: templateSnapshotJson ?? this.templateSnapshotJson,
+      taxSummaryJson: taxSummaryJson ?? this.taxSummaryJson,
+      finalizedAt: finalizedAt ?? this.finalizedAt,
+      cancelledAt: cancelledAt ?? this.cancelledAt,
+      cancelReason: cancelReason ?? this.cancelReason,
       version: version ?? this.version,
       localRevision: localRevision ?? this.localRevision,
       syncStatus: syncStatus ?? this.syncStatus,
@@ -10269,6 +10720,12 @@ class LocalInvoicesCompanion extends UpdateCompanion<LocalInvoice> {
     if (itemDiscountPaise.present) {
       map['item_discount_paise'] = Variable<int>(itemDiscountPaise.value);
     }
+    if (discountType.present) {
+      map['discount_type'] = Variable<String>(discountType.value);
+    }
+    if (discountValue.present) {
+      map['discount_value'] = Variable<int>(discountValue.value);
+    }
     if (invoiceDiscountPaise.present) {
       map['invoice_discount_paise'] = Variable<int>(invoiceDiscountPaise.value);
     }
@@ -10308,6 +10765,18 @@ class LocalInvoicesCompanion extends UpdateCompanion<LocalInvoice> {
     if (terms.present) {
       map['terms'] = Variable<String>(terms.value);
     }
+    if (validityDate.present) {
+      map['validity_date'] = Variable<DateTime>(validityDate.value);
+    }
+    if (referenceInvoiceId.present) {
+      map['reference_invoice_id'] = Variable<String>(referenceInvoiceId.value);
+    }
+    if (convertedFromId.present) {
+      map['converted_from_id'] = Variable<String>(convertedFromId.value);
+    }
+    if (creditDebitReason.present) {
+      map['credit_debit_reason'] = Variable<String>(creditDebitReason.value);
+    }
     if (customerSnapshotJson.present) {
       map['customer_snapshot_json'] =
           Variable<String>(customerSnapshotJson.value);
@@ -10315,6 +10784,22 @@ class LocalInvoicesCompanion extends UpdateCompanion<LocalInvoice> {
     if (businessSnapshotJson.present) {
       map['business_snapshot_json'] =
           Variable<String>(businessSnapshotJson.value);
+    }
+    if (templateSnapshotJson.present) {
+      map['template_snapshot_json'] =
+          Variable<String>(templateSnapshotJson.value);
+    }
+    if (taxSummaryJson.present) {
+      map['tax_summary_json'] = Variable<String>(taxSummaryJson.value);
+    }
+    if (finalizedAt.present) {
+      map['finalized_at'] = Variable<DateTime>(finalizedAt.value);
+    }
+    if (cancelledAt.present) {
+      map['cancelled_at'] = Variable<DateTime>(cancelledAt.value);
+    }
+    if (cancelReason.present) {
+      map['cancel_reason'] = Variable<String>(cancelReason.value);
     }
     if (version.present) {
       map['version'] = Variable<int>(version.value);
@@ -10361,6 +10846,8 @@ class LocalInvoicesCompanion extends UpdateCompanion<LocalInvoice> {
           ..write('isTaxInclusive: $isTaxInclusive, ')
           ..write('subtotalPaise: $subtotalPaise, ')
           ..write('itemDiscountPaise: $itemDiscountPaise, ')
+          ..write('discountType: $discountType, ')
+          ..write('discountValue: $discountValue, ')
           ..write('invoiceDiscountPaise: $invoiceDiscountPaise, ')
           ..write('taxablePaise: $taxablePaise, ')
           ..write('cgstPaise: $cgstPaise, ')
@@ -10374,8 +10861,17 @@ class LocalInvoicesCompanion extends UpdateCompanion<LocalInvoice> {
           ..write('balancePaise: $balancePaise, ')
           ..write('notes: $notes, ')
           ..write('terms: $terms, ')
+          ..write('validityDate: $validityDate, ')
+          ..write('referenceInvoiceId: $referenceInvoiceId, ')
+          ..write('convertedFromId: $convertedFromId, ')
+          ..write('creditDebitReason: $creditDebitReason, ')
           ..write('customerSnapshotJson: $customerSnapshotJson, ')
           ..write('businessSnapshotJson: $businessSnapshotJson, ')
+          ..write('templateSnapshotJson: $templateSnapshotJson, ')
+          ..write('taxSummaryJson: $taxSummaryJson, ')
+          ..write('finalizedAt: $finalizedAt, ')
+          ..write('cancelledAt: $cancelledAt, ')
+          ..write('cancelReason: $cancelReason, ')
           ..write('version: $version, ')
           ..write('localRevision: $localRevision, ')
           ..write('syncStatus: $syncStatus, ')
@@ -10472,6 +10968,22 @@ class $LocalInvoiceItemsTable extends LocalInvoiceItems
       type: DriftSqlType.int,
       requiredDuringInsert: false,
       defaultValue: const Constant(0));
+  static const VerificationMeta _discountTypeMeta =
+      const VerificationMeta('discountType');
+  @override
+  late final GeneratedColumn<String> discountType = GeneratedColumn<String>(
+      'discount_type', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('AMOUNT'));
+  static const VerificationMeta _discountValueMeta =
+      const VerificationMeta('discountValue');
+  @override
+  late final GeneratedColumn<int> discountValue = GeneratedColumn<int>(
+      'discount_value', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
   static const VerificationMeta _discountPaiseMeta =
       const VerificationMeta('discountPaise');
   @override
@@ -10489,6 +11001,16 @@ class $LocalInvoiceItemsTable extends LocalInvoiceItems
       requiredDuringInsert: false,
       defaultConstraints: GeneratedColumn.constraintIsAlways(
           'CHECK ("is_tax_inclusive" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _isExemptMeta =
+      const VerificationMeta('isExempt');
+  @override
+  late final GeneratedColumn<bool> isExempt = GeneratedColumn<bool>(
+      'is_exempt', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_exempt" IN (0, 1))'),
       defaultValue: const Constant(false));
   static const VerificationMeta _gstRateBpsMeta =
       const VerificationMeta('gstRateBps');
@@ -10608,8 +11130,11 @@ class $LocalInvoiceItemsTable extends LocalInvoiceItems
         unitCode,
         quantity,
         unitPricePaise,
+        discountType,
+        discountValue,
         discountPaise,
         isTaxInclusive,
+        isExempt,
         gstRateBps,
         taxablePaise,
         cgstPaise,
@@ -10695,6 +11220,18 @@ class $LocalInvoiceItemsTable extends LocalInvoiceItems
           unitPricePaise.isAcceptableOrUnknown(
               data['unit_price_paise']!, _unitPricePaiseMeta));
     }
+    if (data.containsKey('discount_type')) {
+      context.handle(
+          _discountTypeMeta,
+          discountType.isAcceptableOrUnknown(
+              data['discount_type']!, _discountTypeMeta));
+    }
+    if (data.containsKey('discount_value')) {
+      context.handle(
+          _discountValueMeta,
+          discountValue.isAcceptableOrUnknown(
+              data['discount_value']!, _discountValueMeta));
+    }
     if (data.containsKey('discount_paise')) {
       context.handle(
           _discountPaiseMeta,
@@ -10706,6 +11243,10 @@ class $LocalInvoiceItemsTable extends LocalInvoiceItems
           _isTaxInclusiveMeta,
           isTaxInclusive.isAcceptableOrUnknown(
               data['is_tax_inclusive']!, _isTaxInclusiveMeta));
+    }
+    if (data.containsKey('is_exempt')) {
+      context.handle(_isExemptMeta,
+          isExempt.isAcceptableOrUnknown(data['is_exempt']!, _isExemptMeta));
     }
     if (data.containsKey('gst_rate_bps')) {
       context.handle(
@@ -10804,10 +11345,16 @@ class $LocalInvoiceItemsTable extends LocalInvoiceItems
           .read(DriftSqlType.double, data['${effectivePrefix}quantity'])!,
       unitPricePaise: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}unit_price_paise'])!,
+      discountType: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}discount_type'])!,
+      discountValue: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}discount_value'])!,
       discountPaise: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}discount_paise'])!,
       isTaxInclusive: attachedDatabase.typeMapping
           .read(DriftSqlType.bool, data['${effectivePrefix}is_tax_inclusive'])!,
+      isExempt: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_exempt'])!,
       gstRateBps: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}gst_rate_bps'])!,
       taxablePaise: attachedDatabase.typeMapping
@@ -10857,8 +11404,11 @@ class LocalInvoiceItem extends DataClass
   final String? unitCode;
   final double quantity;
   final int unitPricePaise;
+  final String discountType;
+  final int discountValue;
   final int discountPaise;
   final bool isTaxInclusive;
+  final bool isExempt;
   final int gstRateBps;
   final int taxablePaise;
   final int cgstPaise;
@@ -10885,8 +11435,11 @@ class LocalInvoiceItem extends DataClass
       this.unitCode,
       required this.quantity,
       required this.unitPricePaise,
+      required this.discountType,
+      required this.discountValue,
       required this.discountPaise,
       required this.isTaxInclusive,
+      required this.isExempt,
       required this.gstRateBps,
       required this.taxablePaise,
       required this.cgstPaise,
@@ -10925,8 +11478,11 @@ class LocalInvoiceItem extends DataClass
     }
     map['quantity'] = Variable<double>(quantity);
     map['unit_price_paise'] = Variable<int>(unitPricePaise);
+    map['discount_type'] = Variable<String>(discountType);
+    map['discount_value'] = Variable<int>(discountValue);
     map['discount_paise'] = Variable<int>(discountPaise);
     map['is_tax_inclusive'] = Variable<bool>(isTaxInclusive);
+    map['is_exempt'] = Variable<bool>(isExempt);
     map['gst_rate_bps'] = Variable<int>(gstRateBps);
     map['taxable_paise'] = Variable<int>(taxablePaise);
     map['cgst_paise'] = Variable<int>(cgstPaise);
@@ -10966,8 +11522,11 @@ class LocalInvoiceItem extends DataClass
           : Value(unitCode),
       quantity: Value(quantity),
       unitPricePaise: Value(unitPricePaise),
+      discountType: Value(discountType),
+      discountValue: Value(discountValue),
       discountPaise: Value(discountPaise),
       isTaxInclusive: Value(isTaxInclusive),
+      isExempt: Value(isExempt),
       gstRateBps: Value(gstRateBps),
       taxablePaise: Value(taxablePaise),
       cgstPaise: Value(cgstPaise),
@@ -11002,8 +11561,11 @@ class LocalInvoiceItem extends DataClass
       unitCode: serializer.fromJson<String?>(json['unitCode']),
       quantity: serializer.fromJson<double>(json['quantity']),
       unitPricePaise: serializer.fromJson<int>(json['unitPricePaise']),
+      discountType: serializer.fromJson<String>(json['discountType']),
+      discountValue: serializer.fromJson<int>(json['discountValue']),
       discountPaise: serializer.fromJson<int>(json['discountPaise']),
       isTaxInclusive: serializer.fromJson<bool>(json['isTaxInclusive']),
+      isExempt: serializer.fromJson<bool>(json['isExempt']),
       gstRateBps: serializer.fromJson<int>(json['gstRateBps']),
       taxablePaise: serializer.fromJson<int>(json['taxablePaise']),
       cgstPaise: serializer.fromJson<int>(json['cgstPaise']),
@@ -11035,8 +11597,11 @@ class LocalInvoiceItem extends DataClass
       'unitCode': serializer.toJson<String?>(unitCode),
       'quantity': serializer.toJson<double>(quantity),
       'unitPricePaise': serializer.toJson<int>(unitPricePaise),
+      'discountType': serializer.toJson<String>(discountType),
+      'discountValue': serializer.toJson<int>(discountValue),
       'discountPaise': serializer.toJson<int>(discountPaise),
       'isTaxInclusive': serializer.toJson<bool>(isTaxInclusive),
+      'isExempt': serializer.toJson<bool>(isExempt),
       'gstRateBps': serializer.toJson<int>(gstRateBps),
       'taxablePaise': serializer.toJson<int>(taxablePaise),
       'cgstPaise': serializer.toJson<int>(cgstPaise),
@@ -11066,8 +11631,11 @@ class LocalInvoiceItem extends DataClass
           Value<String?> unitCode = const Value.absent(),
           double? quantity,
           int? unitPricePaise,
+          String? discountType,
+          int? discountValue,
           int? discountPaise,
           bool? isTaxInclusive,
+          bool? isExempt,
           int? gstRateBps,
           int? taxablePaise,
           int? cgstPaise,
@@ -11094,8 +11662,11 @@ class LocalInvoiceItem extends DataClass
         unitCode: unitCode.present ? unitCode.value : this.unitCode,
         quantity: quantity ?? this.quantity,
         unitPricePaise: unitPricePaise ?? this.unitPricePaise,
+        discountType: discountType ?? this.discountType,
+        discountValue: discountValue ?? this.discountValue,
         discountPaise: discountPaise ?? this.discountPaise,
         isTaxInclusive: isTaxInclusive ?? this.isTaxInclusive,
+        isExempt: isExempt ?? this.isExempt,
         gstRateBps: gstRateBps ?? this.gstRateBps,
         taxablePaise: taxablePaise ?? this.taxablePaise,
         cgstPaise: cgstPaise ?? this.cgstPaise,
@@ -11128,12 +11699,19 @@ class LocalInvoiceItem extends DataClass
       unitPricePaise: data.unitPricePaise.present
           ? data.unitPricePaise.value
           : this.unitPricePaise,
+      discountType: data.discountType.present
+          ? data.discountType.value
+          : this.discountType,
+      discountValue: data.discountValue.present
+          ? data.discountValue.value
+          : this.discountValue,
       discountPaise: data.discountPaise.present
           ? data.discountPaise.value
           : this.discountPaise,
       isTaxInclusive: data.isTaxInclusive.present
           ? data.isTaxInclusive.value
           : this.isTaxInclusive,
+      isExempt: data.isExempt.present ? data.isExempt.value : this.isExempt,
       gstRateBps:
           data.gstRateBps.present ? data.gstRateBps.value : this.gstRateBps,
       taxablePaise: data.taxablePaise.present
@@ -11175,8 +11753,11 @@ class LocalInvoiceItem extends DataClass
           ..write('unitCode: $unitCode, ')
           ..write('quantity: $quantity, ')
           ..write('unitPricePaise: $unitPricePaise, ')
+          ..write('discountType: $discountType, ')
+          ..write('discountValue: $discountValue, ')
           ..write('discountPaise: $discountPaise, ')
           ..write('isTaxInclusive: $isTaxInclusive, ')
+          ..write('isExempt: $isExempt, ')
           ..write('gstRateBps: $gstRateBps, ')
           ..write('taxablePaise: $taxablePaise, ')
           ..write('cgstPaise: $cgstPaise, ')
@@ -11208,8 +11789,11 @@ class LocalInvoiceItem extends DataClass
         unitCode,
         quantity,
         unitPricePaise,
+        discountType,
+        discountValue,
         discountPaise,
         isTaxInclusive,
+        isExempt,
         gstRateBps,
         taxablePaise,
         cgstPaise,
@@ -11240,8 +11824,11 @@ class LocalInvoiceItem extends DataClass
           other.unitCode == this.unitCode &&
           other.quantity == this.quantity &&
           other.unitPricePaise == this.unitPricePaise &&
+          other.discountType == this.discountType &&
+          other.discountValue == this.discountValue &&
           other.discountPaise == this.discountPaise &&
           other.isTaxInclusive == this.isTaxInclusive &&
+          other.isExempt == this.isExempt &&
           other.gstRateBps == this.gstRateBps &&
           other.taxablePaise == this.taxablePaise &&
           other.cgstPaise == this.cgstPaise &&
@@ -11270,8 +11857,11 @@ class LocalInvoiceItemsCompanion extends UpdateCompanion<LocalInvoiceItem> {
   final Value<String?> unitCode;
   final Value<double> quantity;
   final Value<int> unitPricePaise;
+  final Value<String> discountType;
+  final Value<int> discountValue;
   final Value<int> discountPaise;
   final Value<bool> isTaxInclusive;
+  final Value<bool> isExempt;
   final Value<int> gstRateBps;
   final Value<int> taxablePaise;
   final Value<int> cgstPaise;
@@ -11299,8 +11889,11 @@ class LocalInvoiceItemsCompanion extends UpdateCompanion<LocalInvoiceItem> {
     this.unitCode = const Value.absent(),
     this.quantity = const Value.absent(),
     this.unitPricePaise = const Value.absent(),
+    this.discountType = const Value.absent(),
+    this.discountValue = const Value.absent(),
     this.discountPaise = const Value.absent(),
     this.isTaxInclusive = const Value.absent(),
+    this.isExempt = const Value.absent(),
     this.gstRateBps = const Value.absent(),
     this.taxablePaise = const Value.absent(),
     this.cgstPaise = const Value.absent(),
@@ -11329,8 +11922,11 @@ class LocalInvoiceItemsCompanion extends UpdateCompanion<LocalInvoiceItem> {
     this.unitCode = const Value.absent(),
     this.quantity = const Value.absent(),
     this.unitPricePaise = const Value.absent(),
+    this.discountType = const Value.absent(),
+    this.discountValue = const Value.absent(),
     this.discountPaise = const Value.absent(),
     this.isTaxInclusive = const Value.absent(),
+    this.isExempt = const Value.absent(),
     this.gstRateBps = const Value.absent(),
     this.taxablePaise = const Value.absent(),
     this.cgstPaise = const Value.absent(),
@@ -11362,8 +11958,11 @@ class LocalInvoiceItemsCompanion extends UpdateCompanion<LocalInvoiceItem> {
     Expression<String>? unitCode,
     Expression<double>? quantity,
     Expression<int>? unitPricePaise,
+    Expression<String>? discountType,
+    Expression<int>? discountValue,
     Expression<int>? discountPaise,
     Expression<bool>? isTaxInclusive,
+    Expression<bool>? isExempt,
     Expression<int>? gstRateBps,
     Expression<int>? taxablePaise,
     Expression<int>? cgstPaise,
@@ -11392,8 +11991,11 @@ class LocalInvoiceItemsCompanion extends UpdateCompanion<LocalInvoiceItem> {
       if (unitCode != null) 'unit_code': unitCode,
       if (quantity != null) 'quantity': quantity,
       if (unitPricePaise != null) 'unit_price_paise': unitPricePaise,
+      if (discountType != null) 'discount_type': discountType,
+      if (discountValue != null) 'discount_value': discountValue,
       if (discountPaise != null) 'discount_paise': discountPaise,
       if (isTaxInclusive != null) 'is_tax_inclusive': isTaxInclusive,
+      if (isExempt != null) 'is_exempt': isExempt,
       if (gstRateBps != null) 'gst_rate_bps': gstRateBps,
       if (taxablePaise != null) 'taxable_paise': taxablePaise,
       if (cgstPaise != null) 'cgst_paise': cgstPaise,
@@ -11424,8 +12026,11 @@ class LocalInvoiceItemsCompanion extends UpdateCompanion<LocalInvoiceItem> {
       Value<String?>? unitCode,
       Value<double>? quantity,
       Value<int>? unitPricePaise,
+      Value<String>? discountType,
+      Value<int>? discountValue,
       Value<int>? discountPaise,
       Value<bool>? isTaxInclusive,
+      Value<bool>? isExempt,
       Value<int>? gstRateBps,
       Value<int>? taxablePaise,
       Value<int>? cgstPaise,
@@ -11453,8 +12058,11 @@ class LocalInvoiceItemsCompanion extends UpdateCompanion<LocalInvoiceItem> {
       unitCode: unitCode ?? this.unitCode,
       quantity: quantity ?? this.quantity,
       unitPricePaise: unitPricePaise ?? this.unitPricePaise,
+      discountType: discountType ?? this.discountType,
+      discountValue: discountValue ?? this.discountValue,
       discountPaise: discountPaise ?? this.discountPaise,
       isTaxInclusive: isTaxInclusive ?? this.isTaxInclusive,
+      isExempt: isExempt ?? this.isExempt,
       gstRateBps: gstRateBps ?? this.gstRateBps,
       taxablePaise: taxablePaise ?? this.taxablePaise,
       cgstPaise: cgstPaise ?? this.cgstPaise,
@@ -11511,11 +12119,20 @@ class LocalInvoiceItemsCompanion extends UpdateCompanion<LocalInvoiceItem> {
     if (unitPricePaise.present) {
       map['unit_price_paise'] = Variable<int>(unitPricePaise.value);
     }
+    if (discountType.present) {
+      map['discount_type'] = Variable<String>(discountType.value);
+    }
+    if (discountValue.present) {
+      map['discount_value'] = Variable<int>(discountValue.value);
+    }
     if (discountPaise.present) {
       map['discount_paise'] = Variable<int>(discountPaise.value);
     }
     if (isTaxInclusive.present) {
       map['is_tax_inclusive'] = Variable<bool>(isTaxInclusive.value);
+    }
+    if (isExempt.present) {
+      map['is_exempt'] = Variable<bool>(isExempt.value);
     }
     if (gstRateBps.present) {
       map['gst_rate_bps'] = Variable<int>(gstRateBps.value);
@@ -11577,8 +12194,11 @@ class LocalInvoiceItemsCompanion extends UpdateCompanion<LocalInvoiceItem> {
           ..write('unitCode: $unitCode, ')
           ..write('quantity: $quantity, ')
           ..write('unitPricePaise: $unitPricePaise, ')
+          ..write('discountType: $discountType, ')
+          ..write('discountValue: $discountValue, ')
           ..write('discountPaise: $discountPaise, ')
           ..write('isTaxInclusive: $isTaxInclusive, ')
+          ..write('isExempt: $isExempt, ')
           ..write('gstRateBps: $gstRateBps, ')
           ..write('taxablePaise: $taxablePaise, ')
           ..write('cgstPaise: $cgstPaise, ')
@@ -19662,6 +20282,8 @@ typedef $$LocalInvoicesTableCreateCompanionBuilder = LocalInvoicesCompanion
   Value<bool> isTaxInclusive,
   Value<int> subtotalPaise,
   Value<int> itemDiscountPaise,
+  Value<String> discountType,
+  Value<int> discountValue,
   Value<int> invoiceDiscountPaise,
   Value<int> taxablePaise,
   Value<int> cgstPaise,
@@ -19675,8 +20297,17 @@ typedef $$LocalInvoicesTableCreateCompanionBuilder = LocalInvoicesCompanion
   Value<int> balancePaise,
   Value<String?> notes,
   Value<String?> terms,
+  Value<DateTime?> validityDate,
+  Value<String?> referenceInvoiceId,
+  Value<String?> convertedFromId,
+  Value<String?> creditDebitReason,
   Value<String?> customerSnapshotJson,
   Value<String?> businessSnapshotJson,
+  Value<String?> templateSnapshotJson,
+  Value<String?> taxSummaryJson,
+  Value<DateTime?> finalizedAt,
+  Value<DateTime?> cancelledAt,
+  Value<String?> cancelReason,
   Value<int> version,
   Value<int> localRevision,
   Value<String> syncStatus,
@@ -19705,6 +20336,8 @@ typedef $$LocalInvoicesTableUpdateCompanionBuilder = LocalInvoicesCompanion
   Value<bool> isTaxInclusive,
   Value<int> subtotalPaise,
   Value<int> itemDiscountPaise,
+  Value<String> discountType,
+  Value<int> discountValue,
   Value<int> invoiceDiscountPaise,
   Value<int> taxablePaise,
   Value<int> cgstPaise,
@@ -19718,8 +20351,17 @@ typedef $$LocalInvoicesTableUpdateCompanionBuilder = LocalInvoicesCompanion
   Value<int> balancePaise,
   Value<String?> notes,
   Value<String?> terms,
+  Value<DateTime?> validityDate,
+  Value<String?> referenceInvoiceId,
+  Value<String?> convertedFromId,
+  Value<String?> creditDebitReason,
   Value<String?> customerSnapshotJson,
   Value<String?> businessSnapshotJson,
+  Value<String?> templateSnapshotJson,
+  Value<String?> taxSummaryJson,
+  Value<DateTime?> finalizedAt,
+  Value<DateTime?> cancelledAt,
+  Value<String?> cancelReason,
   Value<int> version,
   Value<int> localRevision,
   Value<String> syncStatus,
@@ -19837,6 +20479,12 @@ class $$LocalInvoicesTableFilterComposer
       column: $table.itemDiscountPaise,
       builder: (column) => ColumnFilters(column));
 
+  ColumnFilters<String> get discountType => $composableBuilder(
+      column: $table.discountType, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get discountValue => $composableBuilder(
+      column: $table.discountValue, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<int> get invoiceDiscountPaise => $composableBuilder(
       column: $table.invoiceDiscountPaise,
       builder: (column) => ColumnFilters(column));
@@ -19879,6 +20527,21 @@ class $$LocalInvoicesTableFilterComposer
   ColumnFilters<String> get terms => $composableBuilder(
       column: $table.terms, builder: (column) => ColumnFilters(column));
 
+  ColumnFilters<DateTime> get validityDate => $composableBuilder(
+      column: $table.validityDate, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get referenceInvoiceId => $composableBuilder(
+      column: $table.referenceInvoiceId,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get convertedFromId => $composableBuilder(
+      column: $table.convertedFromId,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get creditDebitReason => $composableBuilder(
+      column: $table.creditDebitReason,
+      builder: (column) => ColumnFilters(column));
+
   ColumnFilters<String> get customerSnapshotJson => $composableBuilder(
       column: $table.customerSnapshotJson,
       builder: (column) => ColumnFilters(column));
@@ -19886,6 +20549,23 @@ class $$LocalInvoicesTableFilterComposer
   ColumnFilters<String> get businessSnapshotJson => $composableBuilder(
       column: $table.businessSnapshotJson,
       builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get templateSnapshotJson => $composableBuilder(
+      column: $table.templateSnapshotJson,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get taxSummaryJson => $composableBuilder(
+      column: $table.taxSummaryJson,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get finalizedAt => $composableBuilder(
+      column: $table.finalizedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get cancelledAt => $composableBuilder(
+      column: $table.cancelledAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get cancelReason => $composableBuilder(
+      column: $table.cancelReason, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get version => $composableBuilder(
       column: $table.version, builder: (column) => ColumnFilters(column));
@@ -20021,6 +20701,14 @@ class $$LocalInvoicesTableOrderingComposer
       column: $table.itemDiscountPaise,
       builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get discountType => $composableBuilder(
+      column: $table.discountType,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get discountValue => $composableBuilder(
+      column: $table.discountValue,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get invoiceDiscountPaise => $composableBuilder(
       column: $table.invoiceDiscountPaise,
       builder: (column) => ColumnOrderings(column));
@@ -20067,12 +20755,46 @@ class $$LocalInvoicesTableOrderingComposer
   ColumnOrderings<String> get terms => $composableBuilder(
       column: $table.terms, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<DateTime> get validityDate => $composableBuilder(
+      column: $table.validityDate,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get referenceInvoiceId => $composableBuilder(
+      column: $table.referenceInvoiceId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get convertedFromId => $composableBuilder(
+      column: $table.convertedFromId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get creditDebitReason => $composableBuilder(
+      column: $table.creditDebitReason,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get customerSnapshotJson => $composableBuilder(
       column: $table.customerSnapshotJson,
       builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get businessSnapshotJson => $composableBuilder(
       column: $table.businessSnapshotJson,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get templateSnapshotJson => $composableBuilder(
+      column: $table.templateSnapshotJson,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get taxSummaryJson => $composableBuilder(
+      column: $table.taxSummaryJson,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get finalizedAt => $composableBuilder(
+      column: $table.finalizedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get cancelledAt => $composableBuilder(
+      column: $table.cancelledAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get cancelReason => $composableBuilder(
+      column: $table.cancelReason,
       builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<int> get version => $composableBuilder(
@@ -20158,6 +20880,12 @@ class $$LocalInvoicesTableAnnotationComposer
   GeneratedColumn<int> get itemDiscountPaise => $composableBuilder(
       column: $table.itemDiscountPaise, builder: (column) => column);
 
+  GeneratedColumn<String> get discountType => $composableBuilder(
+      column: $table.discountType, builder: (column) => column);
+
+  GeneratedColumn<int> get discountValue => $composableBuilder(
+      column: $table.discountValue, builder: (column) => column);
+
   GeneratedColumn<int> get invoiceDiscountPaise => $composableBuilder(
       column: $table.invoiceDiscountPaise, builder: (column) => column);
 
@@ -20197,11 +20925,38 @@ class $$LocalInvoicesTableAnnotationComposer
   GeneratedColumn<String> get terms =>
       $composableBuilder(column: $table.terms, builder: (column) => column);
 
+  GeneratedColumn<DateTime> get validityDate => $composableBuilder(
+      column: $table.validityDate, builder: (column) => column);
+
+  GeneratedColumn<String> get referenceInvoiceId => $composableBuilder(
+      column: $table.referenceInvoiceId, builder: (column) => column);
+
+  GeneratedColumn<String> get convertedFromId => $composableBuilder(
+      column: $table.convertedFromId, builder: (column) => column);
+
+  GeneratedColumn<String> get creditDebitReason => $composableBuilder(
+      column: $table.creditDebitReason, builder: (column) => column);
+
   GeneratedColumn<String> get customerSnapshotJson => $composableBuilder(
       column: $table.customerSnapshotJson, builder: (column) => column);
 
   GeneratedColumn<String> get businessSnapshotJson => $composableBuilder(
       column: $table.businessSnapshotJson, builder: (column) => column);
+
+  GeneratedColumn<String> get templateSnapshotJson => $composableBuilder(
+      column: $table.templateSnapshotJson, builder: (column) => column);
+
+  GeneratedColumn<String> get taxSummaryJson => $composableBuilder(
+      column: $table.taxSummaryJson, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get finalizedAt => $composableBuilder(
+      column: $table.finalizedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get cancelledAt => $composableBuilder(
+      column: $table.cancelledAt, builder: (column) => column);
+
+  GeneratedColumn<String> get cancelReason => $composableBuilder(
+      column: $table.cancelReason, builder: (column) => column);
 
   GeneratedColumn<int> get version =>
       $composableBuilder(column: $table.version, builder: (column) => column);
@@ -20309,6 +21064,8 @@ class $$LocalInvoicesTableTableManager extends RootTableManager<
             Value<bool> isTaxInclusive = const Value.absent(),
             Value<int> subtotalPaise = const Value.absent(),
             Value<int> itemDiscountPaise = const Value.absent(),
+            Value<String> discountType = const Value.absent(),
+            Value<int> discountValue = const Value.absent(),
             Value<int> invoiceDiscountPaise = const Value.absent(),
             Value<int> taxablePaise = const Value.absent(),
             Value<int> cgstPaise = const Value.absent(),
@@ -20322,8 +21079,17 @@ class $$LocalInvoicesTableTableManager extends RootTableManager<
             Value<int> balancePaise = const Value.absent(),
             Value<String?> notes = const Value.absent(),
             Value<String?> terms = const Value.absent(),
+            Value<DateTime?> validityDate = const Value.absent(),
+            Value<String?> referenceInvoiceId = const Value.absent(),
+            Value<String?> convertedFromId = const Value.absent(),
+            Value<String?> creditDebitReason = const Value.absent(),
             Value<String?> customerSnapshotJson = const Value.absent(),
             Value<String?> businessSnapshotJson = const Value.absent(),
+            Value<String?> templateSnapshotJson = const Value.absent(),
+            Value<String?> taxSummaryJson = const Value.absent(),
+            Value<DateTime?> finalizedAt = const Value.absent(),
+            Value<DateTime?> cancelledAt = const Value.absent(),
+            Value<String?> cancelReason = const Value.absent(),
             Value<int> version = const Value.absent(),
             Value<int> localRevision = const Value.absent(),
             Value<String> syncStatus = const Value.absent(),
@@ -20351,6 +21117,8 @@ class $$LocalInvoicesTableTableManager extends RootTableManager<
             isTaxInclusive: isTaxInclusive,
             subtotalPaise: subtotalPaise,
             itemDiscountPaise: itemDiscountPaise,
+            discountType: discountType,
+            discountValue: discountValue,
             invoiceDiscountPaise: invoiceDiscountPaise,
             taxablePaise: taxablePaise,
             cgstPaise: cgstPaise,
@@ -20364,8 +21132,17 @@ class $$LocalInvoicesTableTableManager extends RootTableManager<
             balancePaise: balancePaise,
             notes: notes,
             terms: terms,
+            validityDate: validityDate,
+            referenceInvoiceId: referenceInvoiceId,
+            convertedFromId: convertedFromId,
+            creditDebitReason: creditDebitReason,
             customerSnapshotJson: customerSnapshotJson,
             businessSnapshotJson: businessSnapshotJson,
+            templateSnapshotJson: templateSnapshotJson,
+            taxSummaryJson: taxSummaryJson,
+            finalizedAt: finalizedAt,
+            cancelledAt: cancelledAt,
+            cancelReason: cancelReason,
             version: version,
             localRevision: localRevision,
             syncStatus: syncStatus,
@@ -20393,6 +21170,8 @@ class $$LocalInvoicesTableTableManager extends RootTableManager<
             Value<bool> isTaxInclusive = const Value.absent(),
             Value<int> subtotalPaise = const Value.absent(),
             Value<int> itemDiscountPaise = const Value.absent(),
+            Value<String> discountType = const Value.absent(),
+            Value<int> discountValue = const Value.absent(),
             Value<int> invoiceDiscountPaise = const Value.absent(),
             Value<int> taxablePaise = const Value.absent(),
             Value<int> cgstPaise = const Value.absent(),
@@ -20406,8 +21185,17 @@ class $$LocalInvoicesTableTableManager extends RootTableManager<
             Value<int> balancePaise = const Value.absent(),
             Value<String?> notes = const Value.absent(),
             Value<String?> terms = const Value.absent(),
+            Value<DateTime?> validityDate = const Value.absent(),
+            Value<String?> referenceInvoiceId = const Value.absent(),
+            Value<String?> convertedFromId = const Value.absent(),
+            Value<String?> creditDebitReason = const Value.absent(),
             Value<String?> customerSnapshotJson = const Value.absent(),
             Value<String?> businessSnapshotJson = const Value.absent(),
+            Value<String?> templateSnapshotJson = const Value.absent(),
+            Value<String?> taxSummaryJson = const Value.absent(),
+            Value<DateTime?> finalizedAt = const Value.absent(),
+            Value<DateTime?> cancelledAt = const Value.absent(),
+            Value<String?> cancelReason = const Value.absent(),
             Value<int> version = const Value.absent(),
             Value<int> localRevision = const Value.absent(),
             Value<String> syncStatus = const Value.absent(),
@@ -20435,6 +21223,8 @@ class $$LocalInvoicesTableTableManager extends RootTableManager<
             isTaxInclusive: isTaxInclusive,
             subtotalPaise: subtotalPaise,
             itemDiscountPaise: itemDiscountPaise,
+            discountType: discountType,
+            discountValue: discountValue,
             invoiceDiscountPaise: invoiceDiscountPaise,
             taxablePaise: taxablePaise,
             cgstPaise: cgstPaise,
@@ -20448,8 +21238,17 @@ class $$LocalInvoicesTableTableManager extends RootTableManager<
             balancePaise: balancePaise,
             notes: notes,
             terms: terms,
+            validityDate: validityDate,
+            referenceInvoiceId: referenceInvoiceId,
+            convertedFromId: convertedFromId,
+            creditDebitReason: creditDebitReason,
             customerSnapshotJson: customerSnapshotJson,
             businessSnapshotJson: businessSnapshotJson,
+            templateSnapshotJson: templateSnapshotJson,
+            taxSummaryJson: taxSummaryJson,
+            finalizedAt: finalizedAt,
+            cancelledAt: cancelledAt,
+            cancelReason: cancelReason,
             version: version,
             localRevision: localRevision,
             syncStatus: syncStatus,
@@ -20540,8 +21339,11 @@ typedef $$LocalInvoiceItemsTableCreateCompanionBuilder
   Value<String?> unitCode,
   Value<double> quantity,
   Value<int> unitPricePaise,
+  Value<String> discountType,
+  Value<int> discountValue,
   Value<int> discountPaise,
   Value<bool> isTaxInclusive,
+  Value<bool> isExempt,
   Value<int> gstRateBps,
   Value<int> taxablePaise,
   Value<int> cgstPaise,
@@ -20571,8 +21373,11 @@ typedef $$LocalInvoiceItemsTableUpdateCompanionBuilder
   Value<String?> unitCode,
   Value<double> quantity,
   Value<int> unitPricePaise,
+  Value<String> discountType,
+  Value<int> discountValue,
   Value<int> discountPaise,
   Value<bool> isTaxInclusive,
+  Value<bool> isExempt,
   Value<int> gstRateBps,
   Value<int> taxablePaise,
   Value<int> cgstPaise,
@@ -20653,12 +21458,21 @@ class $$LocalInvoiceItemsTableFilterComposer
       column: $table.unitPricePaise,
       builder: (column) => ColumnFilters(column));
 
+  ColumnFilters<String> get discountType => $composableBuilder(
+      column: $table.discountType, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get discountValue => $composableBuilder(
+      column: $table.discountValue, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<int> get discountPaise => $composableBuilder(
       column: $table.discountPaise, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<bool> get isTaxInclusive => $composableBuilder(
       column: $table.isTaxInclusive,
       builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isExempt => $composableBuilder(
+      column: $table.isExempt, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get gstRateBps => $composableBuilder(
       column: $table.gstRateBps, builder: (column) => ColumnFilters(column));
@@ -20764,6 +21578,14 @@ class $$LocalInvoiceItemsTableOrderingComposer
       column: $table.unitPricePaise,
       builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get discountType => $composableBuilder(
+      column: $table.discountType,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get discountValue => $composableBuilder(
+      column: $table.discountValue,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get discountPaise => $composableBuilder(
       column: $table.discountPaise,
       builder: (column) => ColumnOrderings(column));
@@ -20771,6 +21593,9 @@ class $$LocalInvoiceItemsTableOrderingComposer
   ColumnOrderings<bool> get isTaxInclusive => $composableBuilder(
       column: $table.isTaxInclusive,
       builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isExempt => $composableBuilder(
+      column: $table.isExempt, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<int> get gstRateBps => $composableBuilder(
       column: $table.gstRateBps, builder: (column) => ColumnOrderings(column));
@@ -20878,11 +21703,20 @@ class $$LocalInvoiceItemsTableAnnotationComposer
   GeneratedColumn<int> get unitPricePaise => $composableBuilder(
       column: $table.unitPricePaise, builder: (column) => column);
 
+  GeneratedColumn<String> get discountType => $composableBuilder(
+      column: $table.discountType, builder: (column) => column);
+
+  GeneratedColumn<int> get discountValue => $composableBuilder(
+      column: $table.discountValue, builder: (column) => column);
+
   GeneratedColumn<int> get discountPaise => $composableBuilder(
       column: $table.discountPaise, builder: (column) => column);
 
   GeneratedColumn<bool> get isTaxInclusive => $composableBuilder(
       column: $table.isTaxInclusive, builder: (column) => column);
+
+  GeneratedColumn<bool> get isExempt =>
+      $composableBuilder(column: $table.isExempt, builder: (column) => column);
 
   GeneratedColumn<int> get gstRateBps => $composableBuilder(
       column: $table.gstRateBps, builder: (column) => column);
@@ -20981,8 +21815,11 @@ class $$LocalInvoiceItemsTableTableManager extends RootTableManager<
             Value<String?> unitCode = const Value.absent(),
             Value<double> quantity = const Value.absent(),
             Value<int> unitPricePaise = const Value.absent(),
+            Value<String> discountType = const Value.absent(),
+            Value<int> discountValue = const Value.absent(),
             Value<int> discountPaise = const Value.absent(),
             Value<bool> isTaxInclusive = const Value.absent(),
+            Value<bool> isExempt = const Value.absent(),
             Value<int> gstRateBps = const Value.absent(),
             Value<int> taxablePaise = const Value.absent(),
             Value<int> cgstPaise = const Value.absent(),
@@ -21011,8 +21848,11 @@ class $$LocalInvoiceItemsTableTableManager extends RootTableManager<
             unitCode: unitCode,
             quantity: quantity,
             unitPricePaise: unitPricePaise,
+            discountType: discountType,
+            discountValue: discountValue,
             discountPaise: discountPaise,
             isTaxInclusive: isTaxInclusive,
+            isExempt: isExempt,
             gstRateBps: gstRateBps,
             taxablePaise: taxablePaise,
             cgstPaise: cgstPaise,
@@ -21041,8 +21881,11 @@ class $$LocalInvoiceItemsTableTableManager extends RootTableManager<
             Value<String?> unitCode = const Value.absent(),
             Value<double> quantity = const Value.absent(),
             Value<int> unitPricePaise = const Value.absent(),
+            Value<String> discountType = const Value.absent(),
+            Value<int> discountValue = const Value.absent(),
             Value<int> discountPaise = const Value.absent(),
             Value<bool> isTaxInclusive = const Value.absent(),
+            Value<bool> isExempt = const Value.absent(),
             Value<int> gstRateBps = const Value.absent(),
             Value<int> taxablePaise = const Value.absent(),
             Value<int> cgstPaise = const Value.absent(),
@@ -21071,8 +21914,11 @@ class $$LocalInvoiceItemsTableTableManager extends RootTableManager<
             unitCode: unitCode,
             quantity: quantity,
             unitPricePaise: unitPricePaise,
+            discountType: discountType,
+            discountValue: discountValue,
             discountPaise: discountPaise,
             isTaxInclusive: isTaxInclusive,
+            isExempt: isExempt,
             gstRateBps: gstRateBps,
             taxablePaise: taxablePaise,
             cgstPaise: cgstPaise,

@@ -10,6 +10,10 @@ class InvoicesState {
     this.payments = const [],
     this.search = '',
     this.statusFilter = 'ALL',
+    this.typeFilter = 'ALL',
+    this.sortBy = 'UPDATED_DESC',
+    this.fromDate,
+    this.toDate,
     this.isLoading = false,
     this.errorMessage,
   });
@@ -18,6 +22,10 @@ class InvoicesState {
   final List<InvoicePaymentRecord> payments;
   final String search;
   final String statusFilter;
+  final String typeFilter;
+  final String sortBy;
+  final DateTime? fromDate;
+  final DateTime? toDate;
   final bool isLoading;
   final String? errorMessage;
 
@@ -26,6 +34,11 @@ class InvoicesState {
     List<InvoicePaymentRecord>? payments,
     String? search,
     String? statusFilter,
+    String? typeFilter,
+    String? sortBy,
+    DateTime? fromDate,
+    DateTime? toDate,
+    bool clearDates = false,
     bool? isLoading,
     String? errorMessage,
     bool clearError = false,
@@ -35,6 +48,10 @@ class InvoicesState {
       payments: payments ?? this.payments,
       search: search ?? this.search,
       statusFilter: statusFilter ?? this.statusFilter,
+      typeFilter: typeFilter ?? this.typeFilter,
+      sortBy: sortBy ?? this.sortBy,
+      fromDate: clearDates ? null : (fromDate ?? this.fromDate),
+      toDate: clearDates ? null : (toDate ?? this.toDate),
       isLoading: isLoading ?? this.isLoading,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
@@ -59,6 +76,10 @@ class InvoicesController extends StateNotifier<InvoicesState> {
       bizId,
       search: state.search,
       status: state.statusFilter,
+      invoiceType: state.typeFilter,
+      sortBy: state.sortBy,
+      fromDate: state.fromDate,
+      toDate: state.toDate,
     );
     final localPayments = await _repo.listPayments(bizId);
     state = state.copyWith(
@@ -73,16 +94,33 @@ class InvoicesController extends StateNotifier<InvoicesState> {
         bizId,
         search: state.search,
         status: state.statusFilter,
+        invoiceType: state.typeFilter,
+        sortBy: state.sortBy,
+        fromDate: state.fromDate,
+        toDate: state.toDate,
       );
       final refreshedPays = await _repo.listPayments(bizId);
       state = state.copyWith(invoices: refreshed, payments: refreshedPays);
     }
   }
 
-  Future<void> setFilter({String? search, String? status}) async {
+  Future<void> setFilter({
+    String? search,
+    String? status,
+    String? typeFilter,
+    String? sortBy,
+    DateTime? fromDate,
+    DateTime? toDate,
+    bool clearDates = false,
+  }) async {
     state = state.copyWith(
       search: search ?? state.search,
       statusFilter: status ?? state.statusFilter,
+      typeFilter: typeFilter ?? state.typeFilter,
+      sortBy: sortBy ?? state.sortBy,
+      fromDate: fromDate,
+      toDate: toDate,
+      clearDates: clearDates,
     );
     await load(syncRemote: false);
   }

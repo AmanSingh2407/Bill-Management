@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/amount_in_words.dart';
 import '../../../core/utils/money_utils.dart';
 import '../domain/invoice_models.dart';
+import 'invoice_pdf_viewer_screen.dart';
 
 class InvoicePreviewScreen extends StatelessWidget {
   const InvoicePreviewScreen({super.key, required this.draft});
@@ -16,7 +18,21 @@ class InvoicePreviewScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.lightBackground,
-      appBar: AppBar(title: Text('Preview ${draft.displayNumber}')),
+      appBar: AppBar(
+        title: Text('Preview ${draft.displayNumber}'),
+        actions: [
+          IconButton(
+            tooltip: 'Open PDF / Print / Share',
+            icon: const Icon(Icons.picture_as_pdf_rounded),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => InvoicePdfViewerScreen(invoice: draft)),
+              );
+            },
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -33,7 +49,7 @@ class InvoicePreviewScreen extends StatelessWidget {
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Offline Snapshot Preview — Uses frozen customer, business & line item values. Production PDF export arrives in Phase 4.',
+                    'Snapshot Preview — Uses frozen customer, business, GST & line item values. Tap PDF to print or share.',
                     style: TextStyle(fontSize: 12, color: AppColors.primaryNavy),
                   ),
                 ),
@@ -164,6 +180,15 @@ class InvoicePreviewScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 6),
+                  Text(
+                    AmountInWords.convertInr(draft.grandTotalPaise),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontStyle: FontStyle.italic,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
                   _TotalRow(label: 'Paid Locally / Verified', value: draft.paidPaise),
                   _TotalRow(label: 'Balance Due', value: draft.balancePaise, highlight: true),
                   if (draft.notes != null && draft.notes!.isNotEmpty) ...[
@@ -175,6 +200,17 @@ class InvoicePreviewScreen extends StatelessWidget {
                 ],
               ),
             ),
+          ),
+          const SizedBox(height: 14),
+          ElevatedButton.icon(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => InvoicePdfViewerScreen(invoice: draft)),
+              );
+            },
+            icon: const Icon(Icons.picture_as_pdf_rounded),
+            label: const Text('Export PDF / Print / Share'),
           ),
         ],
       ),

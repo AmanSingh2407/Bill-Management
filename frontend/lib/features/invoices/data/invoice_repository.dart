@@ -10,8 +10,10 @@ import '../../../core/network/api_client.dart';
 import '../../../core/storage/secure_storage_service.dart';
 import '../../business/domain/business_models.dart';
 import '../../customers/domain/customer_models.dart';
+import '../../gst/domain/gst_engine.dart';
 import '../../synchronization/data/sync_repository.dart';
 import '../domain/invoice_models.dart';
+import '../domain/invoice_template_config.dart';
 
 class InvoiceRepository {
   InvoiceRepository(
@@ -32,12 +34,16 @@ class InvoiceRepository {
     String businessId, {
     String search = '',
     String status = 'ALL',
+    String invoiceType = 'ALL',
+    String sortBy = 'UPDATED_DESC',
+    DateTime? fromDate,
+    DateTime? toDate,
   }) async {
     final query = _db.select(_db.localInvoices)
       ..where((t) {
         Expression<bool> cond = t.businessId.equals(businessId) & t.deletedAt.isNull();
-        if (status != 'ALL') {
-          cond = cond & t.status.equals(status);
+        if (invoiceType != 'ALL') {
+          cond = cond & t.invoiceType.equals(invoiceType);
         }
         return cond;
       })
@@ -67,8 +73,11 @@ class InvoiceRepository {
               unitCode: it.unitCode,
               quantity: it.quantity,
               unitPricePaise: it.unitPricePaise,
+              discountType: it.discountType,
+              discountValue: it.discountValue,
               discountPaise: it.discountPaise,
               isTaxInclusive: it.isTaxInclusive,
+              isExempt: it.isExempt,
               gstRateBps: it.gstRateBps,
               taxablePaise: it.taxablePaise,
               cgstPaise: it.cgstPaise,
@@ -102,66 +111,116 @@ class InvoiceRepository {
           );
     }
 
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
     final term = search.trim().toLowerCase();
-    return rows
-        .map((r) {
-          Map<String, dynamic>? custSnap;
-          Map<String, dynamic>? bizSnap;
-          try {
-            if (r.customerSnapshotJson != null) {
-              custSnap = jsonDecode(r.customerSnapshotJson!) as Map<String, dynamic>;
-            }
-            if (r.businessSnapshotJson != null) {
-              bizSnap = jsonDecode(r.businessSnapshotJson!) as Map<String, dynamic>;
-            }
-          } catch (_) {}
-          return InvoiceDraftModel(
-            id: r.id,
-            businessId: r.businessId,
-            customerId: r.customerId,
-            customerName: custSnap?['name'] as String?,
-            invoiceType: r.invoiceType,
-            invoiceNumber: r.invoiceNumber,
-            tempLocalNumber: r.tempLocalNumber,
-            financialYear: r.financialYear,
-            status: r.status,
-            issueDate: r.issueDate,
-            dueDate: r.dueDate,
-            placeOfSupplyState: r.placeOfSupplyState,
-            isInterState: r.isInterState,
-            isReverseCharge: r.isReverseCharge,
-            isTaxInclusive: r.isTaxInclusive,
-            subtotalPaise: r.subtotalPaise,
-            itemDiscountPaise: r.itemDiscountPaise,
-            invoiceDiscountPaise: r.invoiceDiscountPaise,
-            taxablePaise: r.taxablePaise,
-            cgstPaise: r.cgstPaise,
-            sgstPaise: r.sgstPaise,
-            igstPaise: r.igstPaise,
-            shippingPaise: r.shippingPaise,
-            otherChargesPaise: r.otherChargesPaise,
-            roundOffPaise: r.roundOffPaise,
-            grandTotalPaise: r.grandTotalPaise,
-            paidPaise: r.paidPaise,
-            balancePaise: r.balancePaise,
-            notes: r.notes,
-            terms: r.terms,
-            customerSnapshot: custSnap,
-            businessSnapshot: bizSnap,
-            items: itemsByInv[r.id] ?? const [],
-            payments: paysByInv[r.id] ?? const [],
-            version: r.version,
-            syncStatus: r.syncStatus,
-            updatedAt: r.updatedAt,
-          );
-        })
-        .where((inv) {
-          if (term.isEmpty) return true;
-          return inv.displayNumber.toLowerCase().contains(term) ||
-              (inv.customerName?.toLowerCase().contains(term) ?? false) ||
-              inv.items.any((it) => it.itemName.toLowerCase().contains(term));
-        })
-        .toList();
+
+    final mapped = rows.map((r) {
+      Map<String, dynamic>? custSnap;
+      Map<String, dynamic>? bizSnap;
+      Map<String, dynamic>? tplSnap;
+      List<Map<String, dynamic>> taxSum = const [];
+      try {
+        if (r.customerSnapshotJson != null) {
+          custSnap = jsonDecode(r.customerSnapshotJson!) as Map<String, dynamic>;
+        }
+        if (r.businessSnapshotJson != null) {
+          bizSnap = jsonDecode(r.businessSnapshotJson!) as Map<String, dynamic>;
+        }
+        if (r.templateSnapshotJson != null) {
+          tplSnap = jsonDecode(r.templateSnapshotJson!) as Map<String, dynamic>;
+        }
+        if (r.taxSummaryJson != null) {
+          taxSum = (jsonDecode(r.taxSummaryJson!) as List<dynamic>)
+              .map((e) => Map<String, dynamic>.from(e as Map))
+              .toList();
+        }
+      } catch (_) {}
+
+      var effectiveStatus = r.status;
+      if ((effectiveStatus == 'UNPAID' || effectiveStatus == 'PARTIALLY_PAID') &&
+          r.balancePaise > 0 &&
+          r.dueDate != null &&
+          r.dueDate!.isBefore(today)) {
+        effectiveStatus = 'OVERDUE';
+      }
+
+      return InvoiceDraftModel(
+        id: r.id,
+        businessId: r.businessId,
+        customerId: r.customerId,
+        customerName: custSnap?['name'] as String?,
+        invoiceType: r.invoiceType,
+        invoiceNumber: r.invoiceNumber,
+        tempLocalNumber: r.tempLocalNumber,
+        financialYear: r.financialYear,
+        status: effectiveStatus,
+        issueDate: r.issueDate,
+        dueDate: r.dueDate,
+        validityDate: r.validityDate,
+        placeOfSupplyState: r.placeOfSupplyState,
+        isInterState: r.isInterState,
+        isReverseCharge: r.isReverseCharge,
+        isTaxInclusive: r.isTaxInclusive,
+        subtotalPaise: r.subtotalPaise,
+        itemDiscountPaise: r.itemDiscountPaise,
+        discountType: r.discountType,
+        discountValue: r.discountValue,
+        invoiceDiscountPaise: r.invoiceDiscountPaise,
+        taxablePaise: r.taxablePaise,
+        cgstPaise: r.cgstPaise,
+        sgstPaise: r.sgstPaise,
+        igstPaise: r.igstPaise,
+        shippingPaise: r.shippingPaise,
+        otherChargesPaise: r.otherChargesPaise,
+        roundOffPaise: r.roundOffPaise,
+        grandTotalPaise: r.grandTotalPaise,
+        paidPaise: r.paidPaise,
+        balancePaise: r.balancePaise,
+        notes: r.notes,
+        terms: r.terms,
+        referenceInvoiceId: r.referenceInvoiceId,
+        convertedFromId: r.convertedFromId,
+        creditDebitReason: r.creditDebitReason,
+        customerSnapshot: custSnap,
+        businessSnapshot: bizSnap,
+        templateSnapshot: tplSnap,
+        taxSummary: taxSum,
+        items: itemsByInv[r.id] ?? const [],
+        payments: paysByInv[r.id] ?? const [],
+        finalizedAt: r.finalizedAt,
+        cancelledAt: r.cancelledAt,
+        cancelReason: r.cancelReason,
+        version: r.version,
+        syncStatus: r.syncStatus,
+        updatedAt: r.updatedAt,
+      );
+    }).where((inv) {
+      if (status != 'ALL' && inv.status != status) return false;
+      if (fromDate != null && inv.issueDate.isBefore(fromDate)) return false;
+      if (toDate != null && inv.issueDate.isAfter(toDate.add(const Duration(days: 1)))) {
+        return false;
+      }
+      if (term.isEmpty) return true;
+      return inv.displayNumber.toLowerCase().contains(term) ||
+          (inv.customerName?.toLowerCase().contains(term) ?? false) ||
+          inv.items.any((it) => it.itemName.toLowerCase().contains(term));
+    }).toList();
+
+    switch (sortBy) {
+      case 'AMOUNT_DESC':
+        mapped.sort((a, b) => b.grandTotalPaise.compareTo(a.grandTotalPaise));
+        break;
+      case 'AMOUNT_ASC':
+        mapped.sort((a, b) => a.grandTotalPaise.compareTo(b.grandTotalPaise));
+        break;
+      case 'DATE_DESC':
+        mapped.sort((a, b) => b.issueDate.compareTo(a.issueDate));
+        break;
+      default:
+        break;
+    }
+    return mapped;
   }
 
   Future<InvoiceDraftModel?> getInvoiceById(String businessId, String invoiceId) async {
@@ -218,13 +277,23 @@ class InvoiceRepository {
     required String invoiceType,
     CustomerModel? customer,
     required List<InvoiceItemDraft> items,
-    bool isInterState = false,
+    String? placeOfSupplyState,
+    bool? isInterState,
     bool isReverseCharge = false,
-    int invoiceDiscountPaise = 0,
+    bool isTaxInclusive = false,
+    String discountType = 'AMOUNT',
+    int discountValue = 0,
     int shippingPaise = 0,
     int otherChargesPaise = 0,
+    DateTime? issueDate,
+    DateTime? dueDate,
+    DateTime? validityDate,
     String? notes,
     String? terms,
+    String? referenceInvoiceId,
+    String? convertedFromId,
+    String? creditDebitReason,
+    InvoiceTemplateConfig? templateConfig,
   }) async {
     if (items.isEmpty) {
       throw const AppException('Add at least one item before saving an invoice draft.');
@@ -242,18 +311,38 @@ class InvoiceRepository {
       throw const AppException('Finalized or cancelled invoices cannot be edited.');
     }
 
-    final applyGst = invoiceType != 'NON_GST_INVOICE' && invoiceType != 'BILL_OF_SUPPLY';
-    final calc = InvoiceCalculator.compute(
+    final localBiz = await (_db.select(_db.localBusinesses)
+          ..where((t) => t.id.equals(business.id)))
+        .getSingleOrNull();
+    final localSettings = await (_db.select(_db.localBusinessSettings)
+          ..where((t) => t.businessId.equals(business.id)))
+        .getSingleOrNull();
+
+    final calc = GstEngine.calculate(
       items: items,
+      invoiceType: invoiceType,
+      isGstEnabled: business.isGstEnabled,
+      registrationType: localBiz?.registrationType ??
+          (business.isGstEnabled ? 'REGULAR' : 'UNREGISTERED'),
+      supplierStateCode: business.stateCode ?? localBiz?.stateCode,
+      placeOfSupplyState: placeOfSupplyState ?? customer?.stateCode,
+      customerStateCode: customer?.stateCode,
       isInterState: isInterState,
-      applyGst: applyGst,
-      invoiceDiscountPaise: invoiceDiscountPaise,
+      isTaxInclusive: isTaxInclusive,
+      invoiceDiscountType: discountType,
+      invoiceDiscountValue: discountValue,
       shippingPaise: shippingPaise,
       otherChargesPaise: otherChargesPaise,
+      enableRoundOff: localSettings?.enableRoundOff ?? true,
     );
 
-    final tempNumber = existingRow?.tempLocalNumber ??
-        await _allocateLocalIdentifier(business.id, business.invoicePrefix);
+    final prefix = invoiceType == 'QUOTATION'
+        ? (localSettings?.quotationPrefix ?? 'QTN')
+        : (invoiceType == 'PAYMENT_RECEIPT'
+            ? (localSettings?.receiptPrefix ?? 'RCPT')
+            : business.invoicePrefix);
+    final tempNumber =
+        existingRow?.tempLocalNumber ?? await _allocateLocalIdentifier(business.id, prefix);
 
     final customerSnap = customer != null
         ? {
@@ -272,12 +361,33 @@ class InvoiceRepository {
       'id': business.id,
       'name': business.name,
       'gstin': business.gstin,
-      'stateCode': business.stateCode,
-      'city': business.city,
-      'invoicePrefix': business.invoicePrefix,
+      'stateCode': business.stateCode ?? localBiz?.stateCode,
+      'stateName': localBiz?.stateName,
+      'addressLine1': localBiz?.addressLine1,
+      'city': business.city ?? localBiz?.city,
+      'invoicePrefix': prefix,
       'isGstEnabled': business.isGstEnabled,
+      'bankName': localSettings?.bankName ?? localBiz?.bankName,
+      'bankAccountNumber': localSettings?.bankAccountNumber ?? localBiz?.bankAccountNumber,
+      'bankIfsc': localSettings?.bankIfsc ?? localBiz?.bankIfsc,
+      'upiId': localSettings?.upiId ?? localBiz?.upiId,
     };
 
+    final tplJson = (templateConfig ?? const InvoiceTemplateConfig()).toJson();
+    final taxSumList = calc.taxSummary
+        .map((r) => {
+              'hsnSac': r.hsnSac,
+              'taxRateBps': r.taxRateBps,
+              'taxablePaise': r.taxablePaise,
+              'cgstPaise': r.cgstPaise,
+              'sgstPaise': r.sgstPaise,
+              'igstPaise': r.igstPaise,
+              'cessPaise': r.cessPaise,
+              'totalTaxPaise': r.totalTaxPaise,
+            })
+        .toList();
+
+    final effectiveIssueDate = issueDate ?? existingRow?.issueDate ?? DateTime.now();
     final paidPaise = existingRow?.paidPaise ?? 0;
     final balancePaise = (calc.grandTotalPaise - paidPaise).clamp(0, 1 << 60);
 
@@ -291,12 +401,18 @@ class InvoiceRepository {
               invoiceType: Value(invoiceType),
               tempLocalNumber: tempNumber,
               status: const Value('DRAFT'),
-              issueDate: Value(existingRow?.issueDate ?? DateTime.now()),
-              placeOfSupplyState: Value(customer?.stateCode ?? business.stateCode),
-              isInterState: Value(isInterState),
+              issueDate: Value(effectiveIssueDate),
+              dueDate: Value(dueDate ?? existingRow?.dueDate),
+              validityDate: Value(validityDate ?? existingRow?.validityDate),
+              placeOfSupplyState:
+                  Value(calc.placeOfSupplyState ?? customer?.stateCode ?? business.stateCode),
+              isInterState: Value(calc.isInterState),
               isReverseCharge: Value(isReverseCharge),
+              isTaxInclusive: Value(isTaxInclusive),
               subtotalPaise: Value(calc.subtotalPaise),
               itemDiscountPaise: Value(calc.itemDiscountPaise),
+              discountType: Value(calc.invoiceDiscountType),
+              discountValue: Value(calc.invoiceDiscountValue),
               invoiceDiscountPaise: Value(calc.invoiceDiscountPaise),
               taxablePaise: Value(calc.taxablePaise),
               cgstPaise: Value(calc.cgstPaise),
@@ -310,8 +426,13 @@ class InvoiceRepository {
               balancePaise: Value(balancePaise),
               notes: Value(notes),
               terms: Value(terms),
+              referenceInvoiceId: Value(referenceInvoiceId ?? existingRow?.referenceInvoiceId),
+              convertedFromId: Value(convertedFromId ?? existingRow?.convertedFromId),
+              creditDebitReason: Value(creditDebitReason ?? existingRow?.creditDebitReason),
               customerSnapshotJson: Value(customerSnap != null ? jsonEncode(customerSnap) : null),
               businessSnapshotJson: Value(jsonEncode(businessSnap)),
+              templateSnapshotJson: Value(jsonEncode(tplJson)),
+              taxSummaryJson: Value(jsonEncode(taxSumList)),
               version: Value(baseVersion ?? existingRow?.version ?? 1),
               localRevision: Value((existingRow?.localRevision ?? 0) + 1),
               syncStatus: const Value('PENDING'),
@@ -335,8 +456,11 @@ class InvoiceRepository {
                 unitCode: Value(item.unitCode),
                 quantity: Value(item.quantity),
                 unitPricePaise: Value(item.unitPricePaise),
+                discountType: Value(item.discountType),
+                discountValue: Value(item.discountValue),
                 discountPaise: Value(item.discountPaise),
                 isTaxInclusive: Value(item.isTaxInclusive),
+                isExempt: Value(item.isExempt),
                 gstRateBps: Value(item.gstRateBps),
                 taxablePaise: Value(item.taxablePaise),
                 cgstPaise: Value(item.cgstPaise),
@@ -361,18 +485,26 @@ class InvoiceRepository {
           if (deviceId != null) 'deviceId': deviceId,
           'invoiceType': invoiceType,
           'tempLocalNumber': tempNumber,
-          'issueDate': (existingRow?.issueDate ?? DateTime.now()).toIso8601String().split('T').first,
-          if (customer?.stateCode != null || business.stateCode != null)
-            'placeOfSupplyState': customer?.stateCode ?? business.stateCode,
-          'isInterState': isInterState,
+          'issueDate': effectiveIssueDate.toIso8601String().split('T').first,
+          if (dueDate != null) 'dueDate': dueDate.toIso8601String().split('T').first,
+          if (validityDate != null)
+            'validityDate': validityDate.toIso8601String().split('T').first,
+          if (calc.placeOfSupplyState != null) 'placeOfSupplyState': calc.placeOfSupplyState,
+          'isInterState': calc.isInterState,
           'isReverseCharge': isReverseCharge,
-          'invoiceDiscountPaise': invoiceDiscountPaise,
-          'shippingPaise': shippingPaise,
-          'otherChargesPaise': otherChargesPaise,
+          'isTaxInclusive': isTaxInclusive,
+          'discountType': calc.invoiceDiscountType,
+          'discountValue': calc.invoiceDiscountValue,
+          'invoiceDiscountPaise': calc.invoiceDiscountPaise,
+          'shippingPaise': calc.shippingPaise,
+          'otherChargesPaise': calc.otherChargesPaise,
           if (notes != null) 'notes': notes,
           if (terms != null) 'terms': terms,
+          if (referenceInvoiceId != null) 'referenceInvoiceId': referenceInvoiceId,
+          if (creditDebitReason != null) 'creditDebitReason': creditDebitReason,
           if (customerSnap != null) 'customerSnapshot': customerSnap,
           'businessSnapshot': businessSnap,
+          'templateSnapshot': tplJson,
           'items': calc.items.map((e) => e.toJson()).toList(),
         },
       );
@@ -380,6 +512,183 @@ class InvoiceRepository {
 
     unawaited(_syncRepo.syncNow(business.id));
     return (await getInvoiceById(business.id, id))!;
+  }
+
+  Future<InvoiceDraftModel> finalizeInvoice(String businessId, String invoiceId) async {
+    final reachable = await _apiClient.isServerReachable();
+    if (!reachable) {
+      throw const AppException(
+        'Internet connection is required to finalize an invoice and assign an official sequential number. Your draft is safely stored offline.',
+      );
+    }
+
+    await _syncRepo.syncNow(businessId);
+
+    try {
+      final resp = await _dio.post(
+        '/invoices/$invoiceId/finalize',
+        options: Options(
+          headers: {
+            'X-Business-Id': businessId,
+            'Idempotency-Key': 'fin-$invoiceId',
+          },
+        ),
+        data: {},
+      );
+      final data = resp.data['data'] as Map<String, dynamic>;
+      final invNum = data['invoice_number'] as String?;
+      final status = (data['status'] as String?) ?? 'UNPAID';
+      final finalizedAt = data['finalized_at'] != null
+          ? DateTime.tryParse('${data['finalized_at']}')
+          : DateTime.now();
+
+      await (_db.update(_db.localInvoices)..where((t) => t.id.equals(invoiceId))).write(
+        LocalInvoicesCompanion(
+          invoiceNumber: Value(invNum),
+          status: Value(status),
+          grandTotalPaise: Value((data['grand_total_paise'] as num?)?.toInt() ?? 0),
+          balancePaise: Value((data['balance_paise'] as num?)?.toInt() ?? 0),
+          taxablePaise: Value((data['taxable_paise'] as num?)?.toInt() ?? 0),
+          cgstPaise: Value((data['cgst_paise'] as num?)?.toInt() ?? 0),
+          sgstPaise: Value((data['sgst_paise'] as num?)?.toInt() ?? 0),
+          igstPaise: Value((data['igst_paise'] as num?)?.toInt() ?? 0),
+          roundOffPaise: Value((data['round_off_paise'] as num?)?.toInt() ?? 0),
+          finalizedAt: Value(finalizedAt),
+          version: Value((data['version'] as num?)?.toInt() ?? 2),
+          syncStatus: const Value('SYNCED'),
+          updatedAt: Value(DateTime.now()),
+        ),
+      );
+      return (await getInvoiceById(businessId, invoiceId))!;
+    } on DioException catch (e) {
+      throw _apiClient.mapDioError(e);
+    }
+  }
+
+  Future<InvoiceDraftModel> cancelInvoice(
+    String businessId,
+    String invoiceId, {
+    required String reason,
+  }) async {
+    final reachable = await _apiClient.isServerReachable();
+    if (!reachable) {
+      throw const AppException(
+        'Server connection required to cancel a finalized invoice and maintain audit sequence.',
+      );
+    }
+    try {
+      await _dio.post(
+        '/invoices/$invoiceId/cancel',
+        options: Options(headers: {'X-Business-Id': businessId}),
+        data: {'reason': reason},
+      );
+      await (_db.update(_db.localInvoices)..where((t) => t.id.equals(invoiceId))).write(
+        LocalInvoicesCompanion(
+          status: const Value('CANCELLED'),
+          cancelledAt: Value(DateTime.now()),
+          cancelReason: Value(reason),
+          balancePaise: const Value(0),
+          syncStatus: const Value('SYNCED'),
+          updatedAt: Value(DateTime.now()),
+        ),
+      );
+      return (await getInvoiceById(businessId, invoiceId))!;
+    } on DioException catch (e) {
+      throw _apiClient.mapDioError(e);
+    }
+  }
+
+  Future<InvoiceDraftModel> createLinkedNote({
+    required BusinessSummary business,
+    required InvoiceDraftModel originalInvoice,
+    required String noteType, // CREDIT_NOTE or DEBIT_NOTE
+    required List<InvoiceItemDraft> items,
+    required String reason,
+    bool finalizeNow = true,
+  }) async {
+    final reachable = await _apiClient.isServerReachable();
+    if (reachable) {
+      final path = noteType == 'DEBIT_NOTE'
+          ? '/invoices/${originalInvoice.id}/debit-notes'
+          : '/invoices/${originalInvoice.id}/credit-notes';
+      try {
+        final resp = await _dio.post(
+          path,
+          options: Options(headers: {'X-Business-Id': business.id}),
+          data: {
+            'reason': reason,
+            'finalize': finalizeNow,
+            'items': items.map((e) => e.toJson()).toList(),
+          },
+        );
+        await _syncRepo.syncNow(business.id);
+        final created = resp.data['data'] as Map<String, dynamic>;
+        final createdId = created['id'] as String?;
+        if (createdId != null) {
+          final fetched = await getInvoiceById(business.id, createdId);
+          if (fetched != null) return fetched;
+        }
+      } on DioException catch (e) {
+        throw _apiClient.mapDioError(e);
+      }
+    }
+
+    CustomerModel? customer;
+    if (originalInvoice.customerSnapshot != null) {
+      final cs = originalInvoice.customerSnapshot!;
+      customer = CustomerModel(
+        id: (cs['id'] as String?) ?? originalInvoice.customerId ?? const Uuid().v4(),
+        businessId: business.id,
+        name: (cs['name'] as String?) ?? 'Customer',
+        gstin: cs['gstin'] as String?,
+        phone: cs['phone'] as String?,
+        email: cs['email'] as String?,
+        stateCode: cs['stateCode'] as String?,
+        stateName: cs['stateName'] as String?,
+        city: cs['city'] as String?,
+      );
+    }
+
+    return saveDraft(
+      business: business,
+      invoiceType: noteType,
+      customer: customer,
+      items: items,
+      placeOfSupplyState: originalInvoice.placeOfSupplyState,
+      isInterState: originalInvoice.isInterState,
+      referenceInvoiceId: originalInvoice.id,
+      creditDebitReason: reason,
+      notes: reason,
+    );
+  }
+
+  Future<InvoiceDraftModel> convertQuotation(
+    String businessId,
+    String quotationId, {
+    bool finalize = false,
+  }) async {
+    final reachable = await _apiClient.isServerReachable();
+    if (!reachable) {
+      throw const AppException(
+        'Server connection required to convert a quotation into an official tax invoice.',
+      );
+    }
+    await _syncRepo.syncNow(businessId);
+    try {
+      final resp = await _dio.post(
+        '/quotations/$quotationId/convert',
+        options: Options(headers: {'X-Business-Id': businessId}),
+        data: {'finalize': finalize},
+      );
+      await _syncRepo.syncNow(businessId);
+      final data = resp.data['data'] as Map<String, dynamic>;
+      final invId = data['id'] as String;
+      final local = await getInvoiceById(businessId, invId);
+      if (local != null) return local;
+      throw const AppException('Converted invoice synchronized; please refresh list.');
+    } on DioException catch (e) {
+      throw _apiClient.mapDioError(e);
+    }
   }
 
   Future<void> deleteDraft(String businessId, String invoiceId) async {

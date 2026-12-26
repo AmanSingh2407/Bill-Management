@@ -6,11 +6,15 @@ import '../../../core/l10n/locale_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/money_utils.dart';
 import '../domain/invoice_models.dart';
+import 'invoice_detail_screen.dart';
+import 'invoice_pdf_viewer_screen.dart';
 import 'invoice_prep_screen.dart';
 import 'invoices_controller.dart';
 
 class InvoicesListScreen extends ConsumerStatefulWidget {
-  const InvoicesListScreen({super.key});
+  const InvoicesListScreen({super.key, this.initialTypeFilter});
+
+  final String? initialTypeFilter;
 
   @override
   ConsumerState<InvoicesListScreen> createState() => _InvoicesListScreenState();
@@ -22,7 +26,14 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() => ref.read(invoicesControllerProvider.notifier).load());
+    Future.microtask(() async {
+      final ctrl = ref.read(invoicesControllerProvider.notifier);
+      if (widget.initialTypeFilter != null) {
+        await ctrl.setFilter(typeFilter: widget.initialTypeFilter);
+      } else {
+        await ctrl.load();
+      }
+    });
   }
 
   @override
@@ -39,6 +50,9 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.lightBackground,
+      appBar: widget.initialTypeFilter != null
+          ? AppBar(title: Text(widget.initialTypeFilter!.replaceAll('_', ' ')))
+          : null,
       body: Column(
         children: [
           Container(
@@ -68,15 +82,62 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
-                      for (final s in const ['ALL', 'DRAFT', 'UNPAID', 'PARTIALLY_PAID', 'PAID'])
+                      for (final st in const [
+                        'ALL',
+                        'DRAFT',
+                        'UNPAID',
+                        'PARTIALLY_PAID',
+                        'PAID',
+                        'OVERDUE',
+                        'CANCELLED'
+                      ])
                         Padding(
-                          padding: const EdgeInsets.only(right: 8),
+                          padding: const EdgeInsets.only(right: 6),
                           child: ChoiceChip(
-                            label: Text(s == 'ALL' ? 'All' : s.replaceAll('_', ' ')),
-                            selected: state.statusFilter == s,
-                            onSelected: (_) => ctrl.setFilter(status: s),
+                            label: Text(st == 'ALL' ? 'All' : st.replaceAll('_', ' ')),
+                            selected: state.statusFilter == st,
+                            onSelected: (_) => ctrl.setFilter(status: st),
                           ),
                         ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      DropdownButton<String>(
+                        value: state.typeFilter,
+                        underline: const SizedBox.shrink(),
+                        isDense: true,
+                        items: const [
+                          DropdownMenuItem(value: 'ALL', child: Text('All Doc Types')),
+                          DropdownMenuItem(value: 'GST_TAX_INVOICE', child: Text('GST Tax Invoice')),
+                          DropdownMenuItem(value: 'BILL_OF_SUPPLY', child: Text('Bill of Supply')),
+                          DropdownMenuItem(value: 'NON_GST_INVOICE', child: Text('Non-GST Invoice')),
+                          DropdownMenuItem(value: 'QUOTATION', child: Text('Quotation')),
+                          DropdownMenuItem(value: 'PROFORMA_INVOICE', child: Text('Proforma Invoice')),
+                          DropdownMenuItem(value: 'CREDIT_NOTE', child: Text('Credit Note')),
+                          DropdownMenuItem(value: 'DEBIT_NOTE', child: Text('Debit Note')),
+                          DropdownMenuItem(value: 'DELIVERY_CHALLAN', child: Text('Delivery Challan')),
+                          DropdownMenuItem(value: 'PAYMENT_RECEIPT', child: Text('Payment Receipt')),
+                        ],
+                        onChanged: (v) => ctrl.setFilter(typeFilter: v ?? 'ALL'),
+                      ),
+                      const SizedBox(width: 12),
+                      DropdownButton<String>(
+                        value: state.sortBy,
+                        underline: const SizedBox.shrink(),
+                        isDense: true,
+                        items: const [
+                          DropdownMenuItem(value: 'UPDATED_DESC', child: Text('Recently Updated')),
+                          DropdownMenuItem(value: 'DATE_DESC', child: Text('Newest Date')),
+                          DropdownMenuItem(value: 'AMOUNT_DESC', child: Text('Highest Amount')),
+                          DropdownMenuItem(value: 'AMOUNT_ASC', child: Text('Lowest Amount')),
+                        ],
+                        onChanged: (v) => ctrl.setFilter(sortBy: v ?? 'UPDATED_DESC'),
+                      ),
                     ],
                   ),
                 ),
@@ -139,11 +200,19 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
                             final inv = state.invoices[idx];
                             return _InvoiceCard(
                               invoice: inv,
+                              onTapPdf: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => InvoicePdfViewerScreen(invoice: inv),
+                                  ),
+                                );
+                              },
                               onTap: () async {
                                 await Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (_) => InvoicePrepScreen(existingInvoiceId: inv.id),
+                                    builder: (_) => InvoiceDetailScreen(invoiceId: inv.id),
                                   ),
                                 );
                                 ctrl.load(syncRemote: false);
@@ -167,10 +236,11 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
 }
 
 class _InvoiceCard extends StatelessWidget {
-  const _InvoiceCard({required this.invoice, required this.onTap});
+  const _InvoiceCard({required this.invoice, required this.onTap, required this.onTapPdf});
 
   final InvoiceDraftModel invoice;
   final VoidCallback onTap;
+  final VoidCallback onTapPdf;
 
   @override
   Widget build(BuildContext context) {
@@ -191,14 +261,29 @@ class _InvoiceCard extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      invoice.displayNumber,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 15,
-                        color: AppColors.textPrimary,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          invoice.displayNumber,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        Text(
+                          invoice.invoiceType.replaceAll('_', ' '),
+                          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                        ),
+                      ],
                     ),
+                  ),
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    tooltip: 'PDF / Print / Share',
+                    icon: const Icon(Icons.picture_as_pdf_outlined, size: 20),
+                    onPressed: onTapPdf,
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),

@@ -273,6 +273,8 @@ class LocalInvoices extends Table {
   BoolColumn get isTaxInclusive => boolean().withDefault(const Constant(false))();
   IntColumn get subtotalPaise => integer().withDefault(const Constant(0))();
   IntColumn get itemDiscountPaise => integer().withDefault(const Constant(0))();
+  TextColumn get discountType => text().withDefault(const Constant('AMOUNT'))();
+  IntColumn get discountValue => integer().withDefault(const Constant(0))();
   IntColumn get invoiceDiscountPaise => integer().withDefault(const Constant(0))();
   IntColumn get taxablePaise => integer().withDefault(const Constant(0))();
   IntColumn get cgstPaise => integer().withDefault(const Constant(0))();
@@ -286,8 +288,17 @@ class LocalInvoices extends Table {
   IntColumn get balancePaise => integer().withDefault(const Constant(0))();
   TextColumn get notes => text().nullable()();
   TextColumn get terms => text().nullable()();
+  DateTimeColumn get validityDate => dateTime().nullable()();
+  TextColumn get referenceInvoiceId => text().nullable()();
+  TextColumn get convertedFromId => text().nullable()();
+  TextColumn get creditDebitReason => text().nullable()();
   TextColumn get customerSnapshotJson => text().nullable()();
   TextColumn get businessSnapshotJson => text().nullable()();
+  TextColumn get templateSnapshotJson => text().nullable()();
+  TextColumn get taxSummaryJson => text().nullable()();
+  DateTimeColumn get finalizedAt => dateTime().nullable()();
+  DateTimeColumn get cancelledAt => dateTime().nullable()();
+  TextColumn get cancelReason => text().nullable()();
   IntColumn get version => integer().withDefault(const Constant(1))();
   IntColumn get localRevision => integer().withDefault(const Constant(1))();
   TextColumn get syncStatus => text().withDefault(const Constant('PENDING'))();
@@ -312,8 +323,11 @@ class LocalInvoiceItems extends Table {
   TextColumn get unitCode => text().nullable()();
   RealColumn get quantity => real().withDefault(const Constant(1.0))();
   IntColumn get unitPricePaise => integer().withDefault(const Constant(0))();
+  TextColumn get discountType => text().withDefault(const Constant('AMOUNT'))();
+  IntColumn get discountValue => integer().withDefault(const Constant(0))();
   IntColumn get discountPaise => integer().withDefault(const Constant(0))();
   BoolColumn get isTaxInclusive => boolean().withDefault(const Constant(false))();
+  BoolColumn get isExempt => boolean().withDefault(const Constant(false))();
   IntColumn get gstRateBps => integer().withDefault(const Constant(0))();
   IntColumn get taxablePaise => integer().withDefault(const Constant(0))();
   IntColumn get cgstPaise => integer().withDefault(const Constant(0))();
@@ -455,7 +469,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -487,6 +501,23 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(localProducts, localProducts.localRevision);
             await m.addColumn(localProductBarcodes, localProductBarcodes.localRevision);
             await _createIndexes();
+          }
+          if (from >= 2 && from < 3) {
+            await m.addColumn(localInvoices, localInvoices.discountType);
+            await m.addColumn(localInvoices, localInvoices.discountValue);
+            await m.addColumn(localInvoices, localInvoices.validityDate);
+            await m.addColumn(localInvoices, localInvoices.referenceInvoiceId);
+            await m.addColumn(localInvoices, localInvoices.convertedFromId);
+            await m.addColumn(localInvoices, localInvoices.creditDebitReason);
+            await m.addColumn(localInvoices, localInvoices.templateSnapshotJson);
+            await m.addColumn(localInvoices, localInvoices.taxSummaryJson);
+            await m.addColumn(localInvoices, localInvoices.finalizedAt);
+            await m.addColumn(localInvoices, localInvoices.cancelledAt);
+            await m.addColumn(localInvoices, localInvoices.cancelReason);
+
+            await m.addColumn(localInvoiceItems, localInvoiceItems.discountType);
+            await m.addColumn(localInvoiceItems, localInvoiceItems.discountValue);
+            await m.addColumn(localInvoiceItems, localInvoiceItems.isExempt);
           }
         },
       );

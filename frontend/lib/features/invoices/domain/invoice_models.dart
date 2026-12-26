@@ -10,8 +10,11 @@ class InvoiceItemDraft {
     this.unitCode,
     this.quantity = 1.0,
     required this.unitPricePaise,
+    this.discountType = 'AMOUNT',
+    this.discountValue = 0,
     this.discountPaise = 0,
     this.isTaxInclusive = false,
+    this.isExempt = false,
     this.gstRateBps = 0,
     this.taxablePaise = 0,
     this.cgstPaise = 0,
@@ -31,8 +34,11 @@ class InvoiceItemDraft {
   final String? unitCode;
   final double quantity;
   final int unitPricePaise;
+  final String discountType;
+  final int discountValue;
   final int discountPaise;
   final bool isTaxInclusive;
+  final bool isExempt;
   final int gstRateBps;
   final int taxablePaise;
   final int cgstPaise;
@@ -52,8 +58,11 @@ class InvoiceItemDraft {
     String? unitCode,
     double? quantity,
     int? unitPricePaise,
+    String? discountType,
+    int? discountValue,
     int? discountPaise,
     bool? isTaxInclusive,
+    bool? isExempt,
     int? gstRateBps,
     int? taxablePaise,
     int? cgstPaise,
@@ -73,8 +82,11 @@ class InvoiceItemDraft {
       unitCode: unitCode ?? this.unitCode,
       quantity: quantity ?? this.quantity,
       unitPricePaise: unitPricePaise ?? this.unitPricePaise,
+      discountType: discountType ?? this.discountType,
+      discountValue: discountValue ?? this.discountValue,
       discountPaise: discountPaise ?? this.discountPaise,
       isTaxInclusive: isTaxInclusive ?? this.isTaxInclusive,
+      isExempt: isExempt ?? this.isExempt,
       gstRateBps: gstRateBps ?? this.gstRateBps,
       taxablePaise: taxablePaise ?? this.taxablePaise,
       cgstPaise: cgstPaise ?? this.cgstPaise,
@@ -96,9 +108,17 @@ class InvoiceItemDraft {
         if (unitCode != null) 'unitCode': unitCode,
         'quantity': quantity,
         'unitPricePaise': unitPricePaise,
+        'discountType': discountType,
+        'discountValue': discountValue,
         'discountPaise': discountPaise,
         'isTaxInclusive': isTaxInclusive,
+        'isExempt': isExempt,
         'gstRateBps': gstRateBps,
+        'taxablePaise': taxablePaise,
+        'cgstPaise': cgstPaise,
+        'sgstPaise': sgstPaise,
+        'igstPaise': igstPaise,
+        'lineTotalPaise': lineTotalPaise,
         'isCustomItem': isCustomItem,
       };
 }
@@ -161,12 +181,15 @@ class InvoiceDraftModel {
     this.status = 'DRAFT',
     required this.issueDate,
     this.dueDate,
+    this.validityDate,
     this.placeOfSupplyState,
     this.isInterState = false,
     this.isReverseCharge = false,
     this.isTaxInclusive = false,
     this.subtotalPaise = 0,
     this.itemDiscountPaise = 0,
+    this.discountType = 'AMOUNT',
+    this.discountValue = 0,
     this.invoiceDiscountPaise = 0,
     this.taxablePaise = 0,
     this.cgstPaise = 0,
@@ -180,10 +203,18 @@ class InvoiceDraftModel {
     this.balancePaise = 0,
     this.notes,
     this.terms,
+    this.referenceInvoiceId,
+    this.convertedFromId,
+    this.creditDebitReason,
     this.customerSnapshot,
     this.businessSnapshot,
+    this.templateSnapshot,
+    this.taxSummary = const [],
     this.items = const [],
     this.payments = const [],
+    this.finalizedAt,
+    this.cancelledAt,
+    this.cancelReason,
     this.version = 1,
     this.syncStatus = 'PENDING',
     this.updatedAt,
@@ -200,12 +231,15 @@ class InvoiceDraftModel {
   final String status;
   final DateTime issueDate;
   final DateTime? dueDate;
+  final DateTime? validityDate;
   final String? placeOfSupplyState;
   final bool isInterState;
   final bool isReverseCharge;
   final bool isTaxInclusive;
   final int subtotalPaise;
   final int itemDiscountPaise;
+  final String discountType;
+  final int discountValue;
   final int invoiceDiscountPaise;
   final int taxablePaise;
   final int cgstPaise;
@@ -219,10 +253,18 @@ class InvoiceDraftModel {
   final int balancePaise;
   final String? notes;
   final String? terms;
+  final String? referenceInvoiceId;
+  final String? convertedFromId;
+  final String? creditDebitReason;
   final Map<String, dynamic>? customerSnapshot;
   final Map<String, dynamic>? businessSnapshot;
+  final Map<String, dynamic>? templateSnapshot;
+  final List<Map<String, dynamic>> taxSummary;
   final List<InvoiceItemDraft> items;
   final List<InvoicePaymentRecord> payments;
+  final DateTime? finalizedAt;
+  final DateTime? cancelledAt;
+  final String? cancelReason;
   final int version;
   final String syncStatus;
   final DateTime? updatedAt;
@@ -231,6 +273,110 @@ class InvoiceDraftModel {
       (invoiceNumber != null && invoiceNumber!.isNotEmpty) ? invoiceNumber! : tempLocalNumber;
 
   int get totalTaxPaise => cgstPaise + sgstPaise + igstPaise;
+
+  bool get isFinalized => status != 'DRAFT';
+
+  InvoiceDraftModel copyWith({
+    String? id,
+    String? businessId,
+    String? customerId,
+    String? customerName,
+    String? invoiceType,
+    String? invoiceNumber,
+    String? tempLocalNumber,
+    String? financialYear,
+    String? status,
+    DateTime? issueDate,
+    DateTime? dueDate,
+    DateTime? validityDate,
+    String? placeOfSupplyState,
+    bool? isInterState,
+    bool? isReverseCharge,
+    bool? isTaxInclusive,
+    int? subtotalPaise,
+    int? itemDiscountPaise,
+    String? discountType,
+    int? discountValue,
+    int? invoiceDiscountPaise,
+    int? taxablePaise,
+    int? cgstPaise,
+    int? sgstPaise,
+    int? igstPaise,
+    int? shippingPaise,
+    int? otherChargesPaise,
+    int? roundOffPaise,
+    int? grandTotalPaise,
+    int? paidPaise,
+    int? balancePaise,
+    String? notes,
+    String? terms,
+    String? referenceInvoiceId,
+    String? convertedFromId,
+    String? creditDebitReason,
+    Map<String, dynamic>? customerSnapshot,
+    Map<String, dynamic>? businessSnapshot,
+    Map<String, dynamic>? templateSnapshot,
+    List<Map<String, dynamic>>? taxSummary,
+    List<InvoiceItemDraft>? items,
+    List<InvoicePaymentRecord>? payments,
+    DateTime? finalizedAt,
+    DateTime? cancelledAt,
+    String? cancelReason,
+    int? version,
+    String? syncStatus,
+    DateTime? updatedAt,
+  }) {
+    return InvoiceDraftModel(
+      id: id ?? this.id,
+      businessId: businessId ?? this.businessId,
+      customerId: customerId ?? this.customerId,
+      customerName: customerName ?? this.customerName,
+      invoiceType: invoiceType ?? this.invoiceType,
+      invoiceNumber: invoiceNumber ?? this.invoiceNumber,
+      tempLocalNumber: tempLocalNumber ?? this.tempLocalNumber,
+      financialYear: financialYear ?? this.financialYear,
+      status: status ?? this.status,
+      issueDate: issueDate ?? this.issueDate,
+      dueDate: dueDate ?? this.dueDate,
+      validityDate: validityDate ?? this.validityDate,
+      placeOfSupplyState: placeOfSupplyState ?? this.placeOfSupplyState,
+      isInterState: isInterState ?? this.isInterState,
+      isReverseCharge: isReverseCharge ?? this.isReverseCharge,
+      isTaxInclusive: isTaxInclusive ?? this.isTaxInclusive,
+      subtotalPaise: subtotalPaise ?? this.subtotalPaise,
+      itemDiscountPaise: itemDiscountPaise ?? this.itemDiscountPaise,
+      discountType: discountType ?? this.discountType,
+      discountValue: discountValue ?? this.discountValue,
+      invoiceDiscountPaise: invoiceDiscountPaise ?? this.invoiceDiscountPaise,
+      taxablePaise: taxablePaise ?? this.taxablePaise,
+      cgstPaise: cgstPaise ?? this.cgstPaise,
+      sgstPaise: sgstPaise ?? this.sgstPaise,
+      igstPaise: igstPaise ?? this.igstPaise,
+      shippingPaise: shippingPaise ?? this.shippingPaise,
+      otherChargesPaise: otherChargesPaise ?? this.otherChargesPaise,
+      roundOffPaise: roundOffPaise ?? this.roundOffPaise,
+      grandTotalPaise: grandTotalPaise ?? this.grandTotalPaise,
+      paidPaise: paidPaise ?? this.paidPaise,
+      balancePaise: balancePaise ?? this.balancePaise,
+      notes: notes ?? this.notes,
+      terms: terms ?? this.terms,
+      referenceInvoiceId: referenceInvoiceId ?? this.referenceInvoiceId,
+      convertedFromId: convertedFromId ?? this.convertedFromId,
+      creditDebitReason: creditDebitReason ?? this.creditDebitReason,
+      customerSnapshot: customerSnapshot ?? this.customerSnapshot,
+      businessSnapshot: businessSnapshot ?? this.businessSnapshot,
+      templateSnapshot: templateSnapshot ?? this.templateSnapshot,
+      taxSummary: taxSummary ?? this.taxSummary,
+      items: items ?? this.items,
+      payments: payments ?? this.payments,
+      finalizedAt: finalizedAt ?? this.finalizedAt,
+      cancelledAt: cancelledAt ?? this.cancelledAt,
+      cancelReason: cancelReason ?? this.cancelReason,
+      version: version ?? this.version,
+      syncStatus: syncStatus ?? this.syncStatus,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
 }
 
 class InvoiceCalculationResult {

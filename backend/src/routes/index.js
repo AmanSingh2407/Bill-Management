@@ -7,7 +7,9 @@ const productsRoutes = require('../modules/products/products.routes');
 const categoriesRoutes = require('../modules/categories/categories.routes');
 const unitsRoutes = require('../modules/units/units.routes');
 const taxRatesRoutes = require('../modules/gst/taxRates.routes');
+const gstRoutes = require('../modules/gst/gst.routes');
 const invoicesRoutes = require('../modules/invoices/invoices.routes');
+const quotationsRoutes = require('../modules/quotations/quotations.routes');
 const syncRoutes = require('../modules/synchronization/sync.routes');
 
 const router = express.Router();
@@ -31,7 +33,9 @@ router.use('/products', productsRoutes);
 router.use('/categories', categoriesRoutes);
 router.use('/units', unitsRoutes);
 router.use('/tax-rates', taxRatesRoutes);
+router.use('/gst', gstRoutes);
 router.use('/invoices', invoicesRoutes);
+router.use('/quotations', quotationsRoutes);
 router.use('/sync', syncRoutes);
 
 module.exports = router;

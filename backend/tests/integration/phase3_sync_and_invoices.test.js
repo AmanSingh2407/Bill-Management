@@ -224,6 +224,9 @@ function createPhase3MockPool() {
     if (norm.startsWith('SELECT * FROM invoice_payments WHERE business_id = ? AND invoice_id = ?')) {
       return [state.invoice_payments.filter((p) => p.business_id === params[0] && p.invoice_id === params[1])];
     }
+    if (norm.startsWith('SELECT * FROM invoice_taxes WHERE business_id = ?')) {
+      return [[]];
+    }
 
     // Sync logs & pull queries
     if (norm.startsWith('SELECT status FROM sync_logs WHERE business_id = ? AND operation_id = ?')) {

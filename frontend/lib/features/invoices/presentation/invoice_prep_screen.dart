@@ -1,19 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/amount_in_words.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../barcode/presentation/barcode_scanner_screen.dart';
 import '../../business/presentation/business_controller.dart';
 import '../../customers/data/customer_repository.dart';
 import '../../customers/domain/customer_models.dart';
 import '../../customers/presentation/customers_screen.dart';
+import '../../gst/domain/gst_engine.dart';
 import '../../products/domain/product_models.dart';
 import '../../products/presentation/product_form_screen.dart';
 import '../../products/presentation/products_screen.dart';
 import '../data/invoice_repository.dart';
 import '../domain/invoice_models.dart';
+import 'invoice_detail_screen.dart';
+import 'invoice_pdf_viewer_screen.dart';
 import 'invoice_preview_screen.dart';
 import 'invoices_controller.dart';
 import 'payments_screen.dart';
@@ -37,11 +42,17 @@ class _InvoicePrepScreenState extends ConsumerState<InvoicePrepScreen> {
   final _termsCtrl = TextEditingController();
   final _discountCtrl = TextEditingController(text: '0');
   final _shippingCtrl = TextEditingController(text: '0');
+  final _otherChargesCtrl = TextEditingController(text: '0');
 
   String _invoiceType = 'GST_TAX_INVOICE';
   CustomerModel? _customer;
+  String? _placeOfSupplyState;
   bool _isInterState = false;
   bool _isReverseCharge = false;
+  bool _isTaxInclusive = false;
+  String _invoiceDiscountType = 'AMOUNT';
+  DateTime? _dueDate;
+  DateTime? _validityDate;
   List<InvoiceItemDraft> _items = [];
   InvoiceDraftModel? _existingDraft;
   bool _loading = false;
@@ -51,6 +62,8 @@ class _InvoicePrepScreenState extends ConsumerState<InvoicePrepScreen> {
   void initState() {
     super.initState();
     _invoiceType = widget.initialType;
+    final biz = ref.read(businessControllerProvider).activeBusiness;
+    _placeOfSupplyState = biz?.stateCode;
     if (widget.existingInvoiceId != null) {
       Future.microtask(_loadExisting);
     }
@@ -78,13 +91,21 @@ class _InvoicePrepScreenState extends ConsumerState<InvoicePrepScreen> {
         _existingDraft = draft;
         _invoiceType = draft.invoiceType;
         _customer = cust;
+        _placeOfSupplyState = draft.placeOfSupplyState;
         _isInterState = draft.isInterState;
         _isReverseCharge = draft.isReverseCharge;
+        _isTaxInclusive = draft.isTaxInclusive;
+        _invoiceDiscountType = draft.discountType;
+        _dueDate = draft.dueDate;
+        _validityDate = draft.validityDate;
         _items = [...draft.items];
         _notesCtrl.text = draft.notes ?? '';
         _termsCtrl.text = draft.terms ?? '';
-        _discountCtrl.text = (draft.invoiceDiscountPaise / 100).toStringAsFixed(0);
+        _discountCtrl.text = draft.discountType == 'PERCENTAGE'
+            ? (draft.discountValue / 100).toStringAsFixed(draft.discountValue % 100 == 0 ? 0 : 2)
+            : (draft.invoiceDiscountPaise / 100).toStringAsFixed(0);
         _shippingCtrl.text = (draft.shippingPaise / 100).toStringAsFixed(0);
+        _otherChargesCtrl.text = (draft.otherChargesPaise / 100).toStringAsFixed(0);
         _loading = false;
       });
     } else {
@@ -98,6 +119,7 @@ class _InvoicePrepScreenState extends ConsumerState<InvoicePrepScreen> {
     _termsCtrl.dispose();
     _discountCtrl.dispose();
     _shippingCtrl.dispose();
+    _otherChargesCtrl.dispose();
     super.dispose();
   }
 
@@ -115,6 +137,9 @@ class _InvoicePrepScreenState extends ConsumerState<InvoicePrepScreen> {
 
     setState(() {
       _customer = selected;
+      if (custStateCode != null) {
+        _placeOfSupplyState = custStateCode;
+      }
       if (bizStateCode != null && custStateCode != null && bizStateCode != custStateCode) {
         _isInterState = true;
       } else if (bizStateCode != null && custStateCode != null && bizStateCode == custStateCode) {
@@ -203,62 +228,108 @@ class _InvoicePrepScreenState extends ConsumerState<InvoicePrepScreen> {
     final item = _items[index];
     final qtyCtrl = TextEditingController(text: item.quantity.toString());
     final priceCtrl = TextEditingController(text: (item.unitPricePaise / 100).toStringAsFixed(2));
-    final discCtrl = TextEditingController(text: (item.discountPaise / 100).toStringAsFixed(2));
+    var discType = item.discountType;
+    final discCtrl = TextEditingController(
+      text: discType == 'PERCENTAGE'
+          ? (item.discountValue / 100).toStringAsFixed(item.discountValue % 100 == 0 ? 0 : 2)
+          : (item.discountPaise / 100).toStringAsFixed(2),
+    );
     var gstBps = item.gstRateBps;
+    var isExempt = item.isExempt;
+    var taxInc = item.isTaxInclusive;
 
     final updated = await showDialog<InvoiceItemDraft?>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
           title: Text(item.itemName),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: qtyCtrl,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Quantity'),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: priceCtrl,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Unit Price', prefixText: '₹ '),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: discCtrl,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Item Discount', prefixText: '₹ '),
-              ),
-              const SizedBox(height: 10),
-              DropdownButtonFormField<int>(
-                isExpanded: true,
-                initialValue: const [0, 500, 1200, 1800, 2800].contains(gstBps) ? gstBps : 1800,
-                decoration: const InputDecoration(labelText: 'GST Rate'),
-                items: const [
-                  DropdownMenuItem(value: 0, child: Text('0%')),
-                  DropdownMenuItem(value: 500, child: Text('5%')),
-                  DropdownMenuItem(value: 1200, child: Text('12%')),
-                  DropdownMenuItem(value: 1800, child: Text('18%')),
-                  DropdownMenuItem(value: 2800, child: Text('28%')),
-                ],
-                onChanged: (v) => setLocal(() => gstBps = v ?? 0),
-              ),
-            ],
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: qtyCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(labelText: 'Quantity'),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: priceCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(labelText: 'Unit Price', prefixText: '₹ '),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    ChoiceChip(
+                      label: const Text('₹ Disc'),
+                      selected: discType == 'AMOUNT',
+                      onSelected: (_) => setLocal(() => discType = 'AMOUNT'),
+                    ),
+                    const SizedBox(width: 8),
+                    ChoiceChip(
+                      label: const Text('% Disc'),
+                      selected: discType == 'PERCENTAGE',
+                      onSelected: (_) => setLocal(() => discType = 'PERCENTAGE'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: discCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                    labelText: discType == 'PERCENTAGE' ? 'Discount (%)' : 'Item Discount (₹)',
+                    prefixText: discType == 'PERCENTAGE' ? null : '₹ ',
+                    suffixText: discType == 'PERCENTAGE' ? '%' : null,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<int>(
+                  isExpanded: true,
+                  initialValue: const [0, 500, 1200, 1800, 2800].contains(gstBps) ? gstBps : 1800,
+                  decoration: const InputDecoration(labelText: 'GST Rate'),
+                  items: const [
+                    DropdownMenuItem(value: 0, child: Text('0%')),
+                    DropdownMenuItem(value: 500, child: Text('5%')),
+                    DropdownMenuItem(value: 1200, child: Text('12%')),
+                    DropdownMenuItem(value: 1800, child: Text('18%')),
+                    DropdownMenuItem(value: 2800, child: Text('28%')),
+                  ],
+                  onChanged: isExempt ? null : (v) => setLocal(() => gstBps = v ?? 0),
+                ),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: taxInc,
+                  onChanged: (v) => setLocal(() => taxInc = v ?? false),
+                  title: const Text('Tax-Inclusive Price', style: TextStyle(fontSize: 13)),
+                ),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: isExempt,
+                  onChanged: (v) => setLocal(() => isExempt = v ?? false),
+                  title: const Text('GST Exempt Item', style: TextStyle(fontSize: 13)),
+                ),
+              ],
+            ),
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
             ElevatedButton(
               onPressed: () {
                 final q = double.tryParse(qtyCtrl.text.trim()) ?? 1;
+                final parsedDisc = MoneyUtils.parseRupeesToPaise(discCtrl.text);
                 Navigator.pop(
                   ctx,
                   item.copyWith(
                     quantity: q > 0 ? q : 1,
                     unitPricePaise: MoneyUtils.parseRupeesToPaise(priceCtrl.text),
-                    discountPaise: MoneyUtils.parseRupeesToPaise(discCtrl.text),
-                    gstRateBps: gstBps,
+                    discountType: discType,
+                    discountValue: parsedDisc,
+                    discountPaise: discType == 'AMOUNT' ? parsedDisc : 0,
+                    isTaxInclusive: taxInc,
+                    isExempt: isExempt,
+                    gstRateBps: isExempt ? 0 : gstBps,
                   ),
                 );
               },
@@ -273,18 +344,33 @@ class _InvoicePrepScreenState extends ConsumerState<InvoicePrepScreen> {
     }
   }
 
-  InvoiceCalculationResult _currentTotals() {
-    final applyGst = _invoiceType != 'NON_GST_INVOICE' && _invoiceType != 'BILL_OF_SUPPLY';
-    return InvoiceCalculator.compute(
+  int _parseInvoiceDiscountValue() {
+    if (_invoiceDiscountType == 'PERCENTAGE') {
+      final pct = double.tryParse(_discountCtrl.text.trim()) ?? 0;
+      return (pct * 100).round().clamp(0, 10000);
+    }
+    return MoneyUtils.parseRupeesToPaise(_discountCtrl.text);
+  }
+
+  GstCalculationResult _currentTotals() {
+    final biz = ref.read(businessControllerProvider).activeBusiness;
+    return GstEngine.calculate(
       items: _items,
+      invoiceType: _invoiceType,
+      isGstEnabled: biz?.isGstEnabled ?? true,
+      supplierStateCode: biz?.stateCode,
+      placeOfSupplyState: _placeOfSupplyState ?? _customer?.stateCode,
+      customerStateCode: _customer?.stateCode,
       isInterState: _isInterState,
-      applyGst: applyGst,
-      invoiceDiscountPaise: MoneyUtils.parseRupeesToPaise(_discountCtrl.text),
+      isTaxInclusive: _isTaxInclusive,
+      invoiceDiscountType: _invoiceDiscountType,
+      invoiceDiscountValue: _parseInvoiceDiscountValue(),
       shippingPaise: MoneyUtils.parseRupeesToPaise(_shippingCtrl.text),
+      otherChargesPaise: MoneyUtils.parseRupeesToPaise(_otherChargesCtrl.text),
     );
   }
 
-  Future<InvoiceDraftModel?> _saveDraft({bool popAfter = false}) async {
+  Future<InvoiceDraftModel?> _saveDraft({bool popAfter = false, bool silent = false}) async {
     final biz = ref.read(businessControllerProvider).activeBusiness;
     if (biz == null) return null;
 
@@ -297,10 +383,16 @@ class _InvoicePrepScreenState extends ConsumerState<InvoicePrepScreen> {
             invoiceType: _invoiceType,
             customer: _customer,
             items: _items,
+            placeOfSupplyState: _placeOfSupplyState,
             isInterState: _isInterState,
             isReverseCharge: _isReverseCharge,
-            invoiceDiscountPaise: MoneyUtils.parseRupeesToPaise(_discountCtrl.text),
+            isTaxInclusive: _isTaxInclusive,
+            discountType: _invoiceDiscountType,
+            discountValue: _parseInvoiceDiscountValue(),
             shippingPaise: MoneyUtils.parseRupeesToPaise(_shippingCtrl.text),
+            otherChargesPaise: MoneyUtils.parseRupeesToPaise(_otherChargesCtrl.text),
+            dueDate: _dueDate,
+            validityDate: _validityDate,
             notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
             terms: _termsCtrl.text.trim().isEmpty ? null : _termsCtrl.text.trim(),
           );
@@ -310,9 +402,11 @@ class _InvoicePrepScreenState extends ConsumerState<InvoicePrepScreen> {
         _existingDraft = saved;
         _items = [...saved.items];
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Saved ${saved.displayNumber} locally')),
-      );
+      if (!silent) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Saved ${saved.displayNumber} locally')),
+        );
+      }
       if (popAfter) Navigator.pop(context, saved);
       return saved;
     } on AppException catch (e) {
@@ -320,6 +414,31 @@ class _InvoicePrepScreenState extends ConsumerState<InvoicePrepScreen> {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
       }
       return null;
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _finalizeNow() async {
+    final saved = await _saveDraft(silent: true);
+    if (saved == null || !mounted) return;
+    setState(() => _saving = true);
+    try {
+      final finalized =
+          await ref.read(invoiceRepositoryProvider).finalizeInvoice(saved.businessId, saved.id);
+      await ref.read(invoicesControllerProvider.notifier).load(syncRemote: false);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Finalized as ${finalized.displayNumber}')),
+      );
+      await Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => InvoiceDetailScreen(invoiceId: finalized.id)),
+      );
+    } on AppException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -406,10 +525,75 @@ class _InvoicePrepScreenState extends ConsumerState<InvoicePrepScreen> {
                                 value: 'DELIVERY_CHALLAN', child: Text('Delivery Challan')),
                             DropdownMenuItem(value: 'CREDIT_NOTE', child: Text('Credit Note')),
                             DropdownMenuItem(value: 'DEBIT_NOTE', child: Text('Debit Note')),
+                            DropdownMenuItem(value: 'PAYMENT_RECEIPT', child: Text('Payment Receipt')),
                           ],
                           onChanged: isLocked
                               ? null
                               : (v) => setState(() => _invoiceType = v ?? 'GST_TAX_INVOICE'),
+                        ),
+                        const SizedBox(height: 12),
+                        DropdownButtonFormField<String?>(
+                          isExpanded: true,
+                          initialValue: GstStates.list.any((s) => s.$1 == _placeOfSupplyState)
+                              ? _placeOfSupplyState
+                              : null,
+                          decoration: const InputDecoration(labelText: 'Place of Supply State'),
+                          items: [
+                            const DropdownMenuItem<String?>(
+                                value: null, child: Text('Auto / Business State')),
+                            for (final st in GstStates.list)
+                              DropdownMenuItem<String?>(value: st.$1, child: Text(st.$2)),
+                          ],
+                          onChanged: isLocked
+                              ? null
+                              : (v) {
+                                  final bizCode =
+                                      ref.read(businessControllerProvider).activeBusiness?.stateCode;
+                                  setState(() {
+                                    _placeOfSupplyState = v;
+                                    if (bizCode != null && v != null) {
+                                      _isInterState = bizCode != v;
+                                    }
+                                  });
+                                },
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: isLocked
+                                    ? null
+                                    : () async {
+                                        final picked = await showDatePicker(
+                                          context: context,
+                                          initialDate:
+                                              _dueDate ?? DateTime.now().add(const Duration(days: 15)),
+                                          firstDate: DateTime(2020),
+                                          lastDate: DateTime(2035),
+                                        );
+                                        if (picked != null) setState(() => _dueDate = picked);
+                                      },
+                                icon: const Icon(Icons.event_rounded, size: 17),
+                                label: Text(
+                                  _dueDate == null
+                                      ? (_invoiceType == 'QUOTATION'
+                                          ? 'Valid Till'
+                                          : 'Due Date')
+                                      : DateFormat('dd MMM yy').format(_dueDate!),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            FilterChip(
+                              label: const Text('Tax Inclusive'),
+                              selected: _isTaxInclusive,
+                              onSelected: isLocked
+                                  ? null
+                                  : (v) => setState(() => _isTaxInclusive = v),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 12),
                         InkWell(
@@ -617,17 +801,44 @@ class _InvoicePrepScreenState extends ConsumerState<InvoicePrepScreen> {
                         const SizedBox(height: 10),
                         Row(
                           children: [
+                            ChoiceChip(
+                              label: const Text('Invoice ₹ Disc'),
+                              selected: _invoiceDiscountType == 'AMOUNT',
+                              onSelected: isLocked
+                                  ? null
+                                  : (_) => setState(() => _invoiceDiscountType = 'AMOUNT'),
+                            ),
+                            const SizedBox(width: 8),
+                            ChoiceChip(
+                              label: const Text('Invoice % Disc'),
+                              selected: _invoiceDiscountType == 'PERCENTAGE',
+                              onSelected: isLocked
+                                  ? null
+                                  : (_) => setState(() => _invoiceDiscountType = 'PERCENTAGE'),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
                             Expanded(
                               child: TextField(
                                 controller: _discountCtrl,
                                 enabled: !isLocked,
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                decoration: const InputDecoration(
-                                    labelText: 'Extra Discount', prefixText: '₹ '),
+                                decoration: InputDecoration(
+                                  labelText: _invoiceDiscountType == 'PERCENTAGE'
+                                      ? 'Discount %'
+                                      : 'Extra Discount',
+                                  prefixText:
+                                      _invoiceDiscountType == 'PERCENTAGE' ? null : '₹ ',
+                                  suffixText:
+                                      _invoiceDiscountType == 'PERCENTAGE' ? '%' : null,
+                                ),
                                 onChanged: (_) => setState(() {}),
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: 10),
                             Expanded(
                               child: TextField(
                                 controller: _shippingCtrl,
@@ -635,6 +846,17 @@ class _InvoicePrepScreenState extends ConsumerState<InvoicePrepScreen> {
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 decoration:
                                     const InputDecoration(labelText: 'Shipping', prefixText: '₹ '),
+                                onChanged: (_) => setState(() {}),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: TextField(
+                                controller: _otherChargesCtrl,
+                                enabled: !isLocked,
+                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                decoration:
+                                    const InputDecoration(labelText: 'Other', prefixText: '₹ '),
                                 onChanged: (_) => setState(() {}),
                               ),
                             ),
@@ -646,21 +868,40 @@ class _InvoicePrepScreenState extends ConsumerState<InvoicePrepScreen> {
                           enabled: !isLocked,
                           decoration: const InputDecoration(labelText: 'Customer Notes'),
                         ),
+                        const SizedBox(height: 10),
+                        TextField(
+                          controller: _termsCtrl,
+                          enabled: !isLocked,
+                          decoration: const InputDecoration(labelText: 'Terms & Conditions'),
+                        ),
                         const SizedBox(height: 14),
                         const Divider(),
                         const SizedBox(height: 8),
+                        _SummaryRow(label: 'Subtotal', paise: totals.subtotalPaise),
+                        if (totals.itemDiscountPaise + totals.invoiceDiscountPaise > 0)
+                          _SummaryRow(
+                            label: 'Discounts',
+                            paise: -(totals.itemDiscountPaise + totals.invoiceDiscountPaise),
+                          ),
                         _SummaryRow(label: 'Taxable Value', paise: totals.taxablePaise),
-                        _SummaryRow(
-                          label: _isInterState ? 'Estimated IGST' : 'Estimated CGST + SGST',
-                          paise: totals.cgstPaise + totals.sgstPaise + totals.igstPaise,
-                        ),
+                        if (totals.isInterState)
+                          _SummaryRow(label: 'IGST', paise: totals.igstPaise)
+                        else ...[
+                          _SummaryRow(label: 'CGST', paise: totals.cgstPaise),
+                          _SummaryRow(label: 'SGST', paise: totals.sgstPaise),
+                        ],
+                        if (totals.shippingPaise + totals.otherChargesPaise > 0)
+                          _SummaryRow(
+                            label: 'Shipping & Other',
+                            paise: totals.shippingPaise + totals.otherChargesPaise,
+                          ),
                         if (totals.roundOffPaise != 0)
                           _SummaryRow(label: 'Round Off', paise: totals.roundOffPaise),
                         const SizedBox(height: 4),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('Preliminary Total',
+                            const Text('Grand Total',
                                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
                             Text(
                               MoneyUtils.formatPaise(totals.grandTotalPaise),
@@ -670,6 +911,15 @@ class _InvoicePrepScreenState extends ConsumerState<InvoicePrepScreen> {
                                   color: AppColors.primaryNavy),
                             ),
                           ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          AmountInWords.convertInr(totals.grandTotalPaise),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontStyle: FontStyle.italic,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                         if (_existingDraft != null && _existingDraft!.paidPaise > 0) ...[
                           const SizedBox(height: 6),
@@ -682,10 +932,29 @@ class _InvoicePrepScreenState extends ConsumerState<InvoicePrepScreen> {
                 ),
                 const SizedBox(height: 16),
                 if (!isLocked)
-                  ElevatedButton.icon(
-                    onPressed: _saving ? null : () => _saveDraft(popAfter: false),
-                    icon: const Icon(Icons.save_outlined),
-                    label: Text(_saving ? 'Saving Draft...' : 'Save Local Draft'),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+                          onPressed: _saving ? null : () => _saveDraft(popAfter: false),
+                          icon: const Icon(Icons.save_outlined),
+                          label: Text(_saving ? 'Saving...' : 'Save Draft'),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            minimumSize: const Size(0, 48),
+                            backgroundColor: AppColors.successGreen,
+                          ),
+                          onPressed: _saving ? null : _finalizeNow,
+                          icon: const Icon(Icons.verified_outlined),
+                          label: const Text('Finalize'),
+                        ),
+                      ),
+                    ],
                   ),
                 if (_existingDraft != null) ...[
                   const SizedBox(height: 10),
@@ -706,7 +975,23 @@ class _InvoicePrepScreenState extends ConsumerState<InvoicePrepScreen> {
                           label: const Text('Preview'),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46)),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => InvoicePdfViewerScreen(invoice: _existingDraft!),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+                          label: const Text('PDF / Print'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46)),
@@ -721,7 +1006,7 @@ class _InvoicePrepScreenState extends ConsumerState<InvoicePrepScreen> {
                             if (recorded == true) await _loadExisting();
                           },
                           icon: const Icon(Icons.payments_outlined, size: 18),
-                          label: const Text('Record Payment'),
+                          label: const Text('Pay'),
                         ),
                       ),
                     ],
