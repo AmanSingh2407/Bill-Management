@@ -223,12 +223,22 @@ class _BarcodeGeneratorScreenState extends ConsumerState<BarcodeGeneratorScreen>
                     children: [
                       Expanded(
                         child: DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue: _format,
                           decoration: const InputDecoration(labelText: 'Format'),
                           items: const [
-                            DropdownMenuItem(value: 'CODE128', child: Text('Code 128')),
-                            DropdownMenuItem(value: 'EAN13', child: Text('EAN-13 (13 digits)')),
-                            DropdownMenuItem(value: 'QR', child: Text('QR Code')),
+                            DropdownMenuItem(
+                              value: 'CODE128',
+                              child: Text('Code 128', overflow: TextOverflow.ellipsis),
+                            ),
+                            DropdownMenuItem(
+                              value: 'EAN13',
+                              child: Text('EAN-13 (13 digits)', overflow: TextOverflow.ellipsis),
+                            ),
+                            DropdownMenuItem(
+                              value: 'QR',
+                              child: Text('QR Code', overflow: TextOverflow.ellipsis),
+                            ),
                           ],
                           onChanged: (v) => setState(() => _format = v ?? 'CODE128'),
                         ),
@@ -236,12 +246,22 @@ class _BarcodeGeneratorScreenState extends ConsumerState<BarcodeGeneratorScreen>
                       const SizedBox(width: 12),
                       Expanded(
                         child: DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue: _labelSize,
                           decoration: const InputDecoration(labelText: 'Label Size'),
                           items: const [
-                            DropdownMenuItem(value: 'THERMAL_50X25', child: Text('50×25 mm Thermal')),
-                            DropdownMenuItem(value: 'THERMAL_38X25', child: Text('38×25 mm Thermal')),
-                            DropdownMenuItem(value: 'A4_GRID', child: Text('A4 Sheet Grid')),
+                            DropdownMenuItem(
+                              value: 'THERMAL_50X25',
+                              child: Text('50×25 mm Thermal', overflow: TextOverflow.ellipsis),
+                            ),
+                            DropdownMenuItem(
+                              value: 'THERMAL_38X25',
+                              child: Text('38×25 mm Thermal', overflow: TextOverflow.ellipsis),
+                            ),
+                            DropdownMenuItem(
+                              value: 'A4_GRID',
+                              child: Text('A4 Sheet Grid', overflow: TextOverflow.ellipsis),
+                            ),
                           ],
                           onChanged: (v) => setState(() => _labelSize = v ?? 'THERMAL_50X25'),
                         ),
@@ -267,10 +287,14 @@ class _BarcodeGeneratorScreenState extends ConsumerState<BarcodeGeneratorScreen>
                       const SizedBox(width: 12),
                       Expanded(
                         child: DropdownButtonFormField<int>(
+                          isExpanded: true,
                           initialValue: _copies,
                           decoration: const InputDecoration(labelText: 'Copies'),
                           items: [1, 2, 5, 10, 20, 30]
-                              .map((n) => DropdownMenuItem(value: n, child: Text('$n Labels')))
+                              .map((n) => DropdownMenuItem(
+                                    value: n,
+                                    child: Text('$n Labels', overflow: TextOverflow.ellipsis),
+                                  ))
                               .toList(),
                           onChanged: (v) => setState(() => _copies = v ?? 1),
                         ),

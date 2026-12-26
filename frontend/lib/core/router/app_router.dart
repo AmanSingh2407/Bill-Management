@@ -164,6 +164,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, __) => const ProductFormScreen(),
       ),
       GoRoute(
+        path: '/products/voice',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const ProductFormScreen(startVoiceImmediately: true),
+      ),
+      GoRoute(
         path: '/products/quick-add',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, __) => const ProductFormScreen(quickAddMode: true),

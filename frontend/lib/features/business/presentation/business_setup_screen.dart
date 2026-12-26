@@ -107,6 +107,7 @@ class _BusinessSetupScreenState extends ConsumerState<BusinessSetupScreen> {
                         ),
                         const SizedBox(height: 14),
                         DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue: _category,
                           decoration: const InputDecoration(
                             labelText: 'Business Category',
@@ -115,7 +116,10 @@ class _BusinessSetupScreenState extends ConsumerState<BusinessSetupScreen> {
                           items: AppConstants.businessCategories
                               .map((c) => DropdownMenuItem(
                                     value: c,
-                                    child: Text(AppConstants.categoryLabels[c] ?? c),
+                                    child: Text(
+                                      AppConstants.categoryLabels[c] ?? c,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ))
                               .toList(),
                           onChanged: (v) => setState(() => _category = v ?? 'RETAIL'),

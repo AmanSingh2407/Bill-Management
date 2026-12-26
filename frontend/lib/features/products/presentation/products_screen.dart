@@ -122,6 +122,19 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         title: Text(widget.selectionMode ? 'Select Product' : 'Products & Services'),
         actions: [
           IconButton(
+            tooltip: 'Voice Product Listing',
+            icon: const Icon(Icons.mic_rounded),
+            onPressed: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const ProductFormScreen(startVoiceImmediately: true),
+                ),
+              );
+              ctrl.load(syncRemote: false);
+            },
+          ),
+          IconButton(
             tooltip: 'Scan Barcode',
             icon: const Icon(Icons.qr_code_scanner_rounded),
             onPressed: () async {
@@ -272,6 +285,25 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                                       },
                                       icon: const Icon(Icons.add_rounded),
                                       label: const Text('Add Product / Service'),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    OutlinedButton.icon(
+                                      style: OutlinedButton.styleFrom(
+                                        minimumSize: const Size(double.infinity, 44),
+                                      ),
+                                      onPressed: () async {
+                                        await Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => const ProductFormScreen(
+                                              startVoiceImmediately: true,
+                                            ),
+                                          ),
+                                        );
+                                        ctrl.load(syncRemote: false);
+                                      },
+                                      icon: const Icon(Icons.mic_rounded, size: 18),
+                                      label: const Text('Voice Product Listing'),
                                     ),
                                   ],
                                 ),
