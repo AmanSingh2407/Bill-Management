@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/l10n/locale_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../business/presentation/business_controller.dart';
@@ -17,6 +18,7 @@ class HomeScreen extends ConsumerWidget {
     final active = bizState.activeBusiness;
     final invState = ref.watch(invoicesControllerProvider);
     final syncState = ref.watch(syncControllerProvider);
+    final s = ref.watch(stringsProvider);
 
     if (active == null) {
       return Center(
@@ -131,7 +133,7 @@ class HomeScreen extends ConsumerWidget {
                       OutlinedButton.icon(
                         onPressed: () => context.push('/businesses'),
                         icon: const Icon(Icons.swap_horiz_rounded, size: 16),
-                        label: const Text('Switch'),
+                        label: Text(s.t('switchBiz')),
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           minimumSize: Size.zero,
@@ -168,9 +170,9 @@ class HomeScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
 
-          const Text(
-            'Financial Snapshot',
-            style: TextStyle(
+          Text(
+            s.t('financialSnapshot'),
+            style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
@@ -197,29 +199,29 @@ class HomeScreen extends ConsumerWidget {
             childAspectRatio: 1.75,
             children: [
               _KpiCard(
-                label: 'Prepared / Sales (${invState.invoices.length})',
+                label: '${s.t('preparedSales')} (${invState.invoices.length})',
                 value: MoneyUtils.formatPaise(totalSalesPaise),
                 icon: Icons.trending_up_rounded,
                 accent: AppColors.secondaryBlue,
                 onTap: () => context.go('/invoices'),
               ),
               _KpiCard(
-                label: 'Received Payments',
+                label: s.t('receivedPayments'),
                 value: MoneyUtils.formatPaise(totalPaidPaise < 0 ? 0 : totalPaidPaise),
                 icon: Icons.account_balance_wallet_outlined,
                 accent: AppColors.successGreen,
                 onTap: () => context.push('/payments'),
               ),
               _KpiCard(
-                label: 'Outstanding Balance',
+                label: s.t('outstandingBalance'),
                 value: MoneyUtils.formatPaise(totalOutstandingPaise),
                 icon: Icons.pending_actions_rounded,
                 accent: AppColors.warningOrange,
                 onTap: () => context.go('/invoices'),
               ),
               _KpiCard(
-                label: 'Sync Queue',
-                value: '${syncState.pendingCount} Pending',
+                label: s.t('syncQueue'),
+                value: '${syncState.pendingCount} ${s.t('pending')}',
                 icon: Icons.sync_rounded,
                 accent: AppColors.primaryNavy,
                 onTap: () => context.push('/sync'),
@@ -228,9 +230,9 @@ class HomeScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 18),
 
-          const Text(
-            'Quick Operations',
-            style: TextStyle(
+          Text(
+            s.t('quickOperations'),
+            style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
@@ -247,37 +249,37 @@ class HomeScreen extends ConsumerWidget {
             children: [
               _QuickActionCard(
                 icon: Icons.receipt_long_rounded,
-                label: 'Create Invoice',
+                label: s.t('createInvoice'),
                 color: AppColors.primaryNavy,
                 onTap: () => context.push('/invoices/new'),
               ),
               _QuickActionCard(
                 icon: Icons.qr_code_scanner_rounded,
-                label: 'Scan Barcode',
+                label: s.t('scanBarcode'),
                 color: AppColors.secondaryBlue,
                 onTap: () => context.push('/barcode-scan'),
               ),
               _QuickActionCard(
                 icon: Icons.person_add_alt_1_rounded,
-                label: 'Add Customer',
+                label: s.t('addCustomer'),
                 color: AppColors.successGreen,
                 onTap: () => context.push('/customers/new'),
               ),
               _QuickActionCard(
                 icon: Icons.inventory_2_outlined,
-                label: 'Add Product',
+                label: s.t('addProduct'),
                 color: AppColors.warningOrange,
                 onTap: () => context.push('/products/new'),
               ),
               _QuickActionCard(
                 icon: Icons.payments_outlined,
-                label: 'Record Payment',
+                label: s.t('recordPayment'),
                 color: const Color(0xFF0F766E),
                 onTap: () => context.push('/payments/new'),
               ),
               _QuickActionCard(
                 icon: Icons.bar_chart_rounded,
-                label: 'View Reports',
+                label: s.t('viewReports'),
                 color: const Color(0xFF4338CA),
                 onTap: () => context.push('/reports'),
               ),

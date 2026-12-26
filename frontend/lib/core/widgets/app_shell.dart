@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/l10n/locale_controller.dart';
 import '../../core/network/connectivity_service.dart';
 import '../../features/authentication/presentation/auth_controller.dart';
 import '../../features/business/presentation/business_controller.dart';
@@ -20,6 +21,7 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authControllerProvider);
     final biz = ref.watch(businessControllerProvider);
+    final s = ref.watch(stringsProvider);
     final activeBiz = biz.activeBusiness;
     final initials = (activeBiz?.name.isNotEmpty == true)
         ? activeBiz!.name.trim().substring(0, 1).toUpperCase()
@@ -63,7 +65,7 @@ class AppShell extends ConsumerWidget {
                         children: [
                           Flexible(
                             child: Text(
-                              activeBiz?.name ?? 'Select Business',
+                              activeBiz?.name ?? s.t('selectBusiness'),
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontSize: 15.5,
@@ -106,23 +108,23 @@ class AppShell extends ConsumerWidget {
               if (sync.isSyncing || conn.status == ConnectionStatus.syncing) {
                 badgeColor = AppColors.secondaryBlue;
                 badgeIcon = Icons.sync_rounded;
-                badgeText = 'Syncing';
+                badgeText = s.t('syncing');
               } else if (hasAttention) {
                 badgeColor = AppColors.dangerRed;
                 badgeIcon = Icons.sync_problem_rounded;
-                badgeText = '${sync.conflictCount + sync.failedCount} Issue';
+                badgeText = '${sync.conflictCount + sync.failedCount} ${s.t('issue')}';
               } else if (sync.pendingCount > 0) {
                 badgeColor = AppColors.warningOrange;
                 badgeIcon = Icons.cloud_upload_outlined;
-                badgeText = '${sync.pendingCount} Pending';
+                badgeText = '${sync.pendingCount} ${s.t('pending')}';
               } else if (!conn.serverReachable) {
                 badgeColor = AppColors.warningOrange;
                 badgeIcon = Icons.cloud_off_rounded;
-                badgeText = 'Offline';
+                badgeText = s.t('offline');
               } else {
                 badgeColor = AppColors.successGreen;
                 badgeIcon = Icons.cloud_done_rounded;
-                badgeText = 'Online';
+                badgeText = s.t('online');
               }
 
               return InkWell(
@@ -188,31 +190,31 @@ class AppShell extends ConsumerWidget {
               initialLocation: index == navigationShell.currentIndex,
             );
           },
-          destinations: const [
+          destinations: [
             NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home_rounded),
-              label: 'Home',
+              icon: const Icon(Icons.home_outlined),
+              selectedIcon: const Icon(Icons.home_rounded),
+              label: s.t('navHome'),
             ),
             NavigationDestination(
-              icon: Icon(Icons.receipt_long_outlined),
-              selectedIcon: Icon(Icons.receipt_long_rounded),
-              label: 'Invoices',
+              icon: const Icon(Icons.receipt_long_outlined),
+              selectedIcon: const Icon(Icons.receipt_long_rounded),
+              label: s.t('navInvoices'),
             ),
             NavigationDestination(
-              icon: Icon(Icons.add_circle_outline),
-              selectedIcon: Icon(Icons.add_circle),
-              label: 'Create',
+              icon: const Icon(Icons.add_circle_outline),
+              selectedIcon: const Icon(Icons.add_circle),
+              label: s.t('navCreate'),
             ),
             NavigationDestination(
-              icon: Icon(Icons.people_outline),
-              selectedIcon: Icon(Icons.people_rounded),
-              label: 'Customers',
+              icon: const Icon(Icons.people_outline),
+              selectedIcon: const Icon(Icons.people_rounded),
+              label: s.t('navCustomers'),
             ),
             NavigationDestination(
-              icon: Icon(Icons.grid_view_outlined),
-              selectedIcon: Icon(Icons.grid_view_rounded),
-              label: 'More',
+              icon: const Icon(Icons.grid_view_outlined),
+              selectedIcon: const Icon(Icons.grid_view_rounded),
+              label: s.t('navMore'),
             ),
           ],
         ),

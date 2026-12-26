@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/l10n/locale_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../authentication/presentation/auth_controller.dart';
 import '../../business/presentation/business_controller.dart';
@@ -141,10 +142,12 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authControllerProvider);
     final user = auth.user;
+    final s = ref.watch(stringsProvider);
+    final activeLang = ref.watch(activeLanguageProvider);
 
     return Scaffold(
       backgroundColor: AppColors.lightBackground,
-      appBar: AppBar(title: const Text('Account & Session')),
+      appBar: AppBar(title: Text(s.t('accountSession'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -206,15 +209,27 @@ class ProfileScreen extends ConsumerWidget {
                     label: 'Session Mode',
                     value: auth.isOfflineSession ? 'Offline Cached' : 'Online Verified',
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 8),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.translate_rounded, color: AppColors.primaryNavy),
+                    title: Text(
+                      s.t('appLanguage'),
+                      style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text('${activeLang.nativeName} (${activeLang.englishName})'),
+                    trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 15),
+                    onTap: () => context.push('/language'),
+                  ),
+                  const SizedBox(height: 14),
                   OutlinedButton.icon(
                     onPressed: () async {
                       await ref.read(authControllerProvider.notifier).logout();
                     },
                     icon: const Icon(Icons.logout_rounded, color: AppColors.dangerRed),
-                    label: const Text(
-                      'Sign Out of Account',
-                      style: TextStyle(color: AppColors.dangerRed),
+                    label: Text(
+                      s.t('signOut'),
+                      style: const TextStyle(color: AppColors.dangerRed),
                     ),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(double.infinity, 46),

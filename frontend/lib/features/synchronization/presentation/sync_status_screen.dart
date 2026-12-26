@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/app_database.dart';
+import '../../../core/l10n/locale_controller.dart';
 import '../../../core/network/connectivity_service.dart';
 import '../../../core/theme/app_theme.dart';
 import 'sync_controller.dart';
@@ -39,12 +40,13 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
   Widget build(BuildContext context) {
     final sync = ref.watch(syncControllerProvider);
     final conn = ref.watch(connectivityServiceProvider);
+    final s = ref.watch(stringsProvider);
     final appliedLogs = sync.logs.where((l) => l.status == 'APPLIED' || l.status == 'DUPLICATE_IGNORED').length;
 
     return Scaffold(
       backgroundColor: AppColors.lightBackground,
       appBar: AppBar(
-        title: const Text('Sync Engine & Diagnostics'),
+        title: Text(s.t('syncEngineTitle')),
         actions: [
           IconButton(
             tooltip: 'Check Connectivity',
@@ -146,7 +148,7 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
                                   }
                                 },
                           icon: const Icon(Icons.cloud_sync_outlined),
-                          label: const Text('Sync Now'),
+                          label: Text(s.t('syncNow')),
                         ),
                       ),
                       if (sync.failedCount > 0) ...[
@@ -158,7 +160,7 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
                                 ? null
                                 : () => ref.read(syncControllerProvider.notifier).retryFailed(),
                             icon: const Icon(Icons.refresh_rounded),
-                            label: const Text('Retry Failed'),
+                            label: Text(s.t('retryFailed')),
                           ),
                         ),
                       ],

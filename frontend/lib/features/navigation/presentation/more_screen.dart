@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/l10n/locale_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../authentication/presentation/auth_controller.dart';
 import '../../business/presentation/business_controller.dart';
@@ -12,34 +13,37 @@ class MoreScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authControllerProvider).user;
     final activeBiz = ref.watch(businessControllerProvider).activeBusiness;
+    final s = ref.watch(stringsProvider);
+    final activeLang = ref.watch(activeLanguageProvider);
 
     final sections = [
       (
-        heading: 'Business & Catalog',
+        heading: s.t('bizCatalogHeading'),
         entries: [
-          (Icons.store_rounded, 'Business Workspaces', 'Switch or add businesses', '/businesses'),
-          (Icons.inventory_2_outlined, 'Products & Services', 'Catalog, HSN/SAC, stock & barcodes', '/products'),
-          (Icons.category_outlined, 'Product Categories', 'Organize items by category', '/categories'),
-          (Icons.straighten_rounded, 'Measurement Units', 'PCS, KG, LTR & custom units', '/units'),
-          (Icons.qr_code_scanner_rounded, 'Barcode Scanner', 'Camera scan & quick product lookup', '/barcode-scan'),
-          (Icons.qr_code_2_rounded, 'Barcode Label Generator', 'Generate & print thermal/A4 labels', '/barcode-generator'),
+          (Icons.store_rounded, s.t('bizWorkspaces'), s.t('bizWorkspacesSub'), '/businesses'),
+          (Icons.inventory_2_outlined, s.t('productsServices'), s.t('productsServicesSub'), '/products'),
+          (Icons.category_outlined, s.t('categories'), s.t('categoriesSub'), '/categories'),
+          (Icons.straighten_rounded, s.t('units'), s.t('unitsSub'), '/units'),
+          (Icons.qr_code_scanner_rounded, s.t('scanBarcode'), s.t('scanProductSub'), '/barcode-scan'),
+          (Icons.qr_code_2_rounded, s.t('genBarcodeTitle'), s.t('genBarcodeSub'), '/barcode-generator'),
         ],
       ),
       (
-        heading: 'Finance & Compliance',
+        heading: s.t('financeHeading'),
         entries: [
-          (Icons.payments_outlined, 'Payments & Receipts', 'Track cash, UPI, bank & refunds', '/payments'),
-          (Icons.receipt_outlined, 'Expenses & Vendors', 'Operating costs & receipt uploads', '/expenses'),
-          (Icons.bar_chart_rounded, 'Reports & GST Analytics', 'Sales, GSTR summaries & exports', '/reports'),
+          (Icons.payments_outlined, s.t('paymentsReceipts'), s.t('paymentsReceiptsSub'), '/payments'),
+          (Icons.receipt_outlined, s.t('expensesVendors'), s.t('expensesVendorsSub'), '/expenses'),
+          (Icons.bar_chart_rounded, s.t('reportsGst'), s.t('reportsGstSub'), '/reports'),
         ],
       ),
       (
-        heading: 'Customization & Administration',
+        heading: s.t('adminHeading'),
         entries: [
-          (Icons.design_services_outlined, 'Invoice Templates', 'A4, A5, thermal & brand layout', '/templates'),
-          (Icons.admin_panel_settings_outlined, 'Team & Permissions', 'Roles, staff access & audit logs', '/team'),
-          (Icons.sync_rounded, 'Offline Sync & Queue', 'Local SQLite status & conflicts', '/sync'),
-          (Icons.person_outline_rounded, 'Account & Profile', user?.email ?? user?.phone ?? 'Session settings', '/profile'),
+          (Icons.translate_rounded, s.t('appLanguage'), '${activeLang.nativeName} (${activeLang.englishName})', '/language'),
+          (Icons.design_services_outlined, s.t('invoiceTemplates'), s.t('invoiceTemplatesSub'), '/templates'),
+          (Icons.admin_panel_settings_outlined, s.t('teamPerms'), s.t('teamPermsSub'), '/team'),
+          (Icons.sync_rounded, s.t('offlineSync'), s.t('offlineSyncSub'), '/sync'),
+          (Icons.person_outline_rounded, s.t('accountProfile'), user?.email ?? user?.phone ?? 'Session settings', '/profile'),
         ],
       ),
     ];

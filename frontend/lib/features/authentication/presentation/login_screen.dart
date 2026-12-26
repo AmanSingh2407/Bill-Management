@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/l10n/locale_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import 'auth_controller.dart';
 
@@ -55,6 +56,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authControllerProvider);
+    final s = ref.watch(stringsProvider);
+    final activeLang = ref.watch(activeLanguageProvider);
 
     return Scaffold(
       backgroundColor: AppColors.lightBackground,
@@ -126,6 +129,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ],
                         ),
                       ),
+                      const SizedBox(width: 8),
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          minimumSize: Size.zero,
+                        ),
+                        onPressed: () => context.push('/language'),
+                        icon: const Icon(Icons.translate_rounded, size: 16),
+                        label: Text(activeLang.badge),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 22),
@@ -137,18 +150,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const Text(
-                              'Workspace Sign In',
-                              style: TextStyle(
+                            Text(
+                              s.t('signInTitle'),
+                              style: const TextStyle(
                                 fontSize: 19,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.textPrimary,
                               ),
                             ),
                             const SizedBox(height: 4),
-                            const Text(
-                              'Access your isolated business ledgers, invoices, and reports.',
-                              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                            Text(
+                              s.t('signInSubtitle'),
+                              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
                             ),
                             const SizedBox(height: 18),
                             if (auth.errorMessage != null) ...[
@@ -179,10 +192,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             TextFormField(
                               controller: _identifierCtrl,
                               keyboardType: TextInputType.emailAddress,
-                              decoration: const InputDecoration(
-                                labelText: 'Work Email or Mobile Number',
+                              decoration: InputDecoration(
+                                labelText: s.t('emailOrPhone'),
                                 hintText: 'name@company.com',
-                                prefixIcon: Icon(Icons.alternate_email_rounded),
+                                prefixIcon: const Icon(Icons.alternate_email_rounded),
                               ),
                               validator: (v) => (v == null || v.trim().length < 3)
                                   ? 'Enter email or mobile number'
@@ -193,7 +206,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               controller: _passwordCtrl,
                               obscureText: _obscure,
                               decoration: InputDecoration(
-                                labelText: 'Password',
+                                labelText: s.t('password'),
                                 prefixIcon: const Icon(Icons.lock_outline_rounded),
                                 suffixIcon: IconButton(
                                   icon: Icon(_obscure
@@ -215,19 +228,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       child: CircularProgressIndicator(
                                           strokeWidth: 2, color: Colors.white),
                                     )
-                                  : const Text('Sign In to Workspace'),
+                                  : Text(s.t('signInBtn')),
                             ),
                             const SizedBox(height: 14),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Text(
-                                  'New organization?',
-                                  style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                                Text(
+                                  s.t('newOrg'),
+                                  style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
                                 ),
                                 TextButton(
                                   onPressed: () => context.go('/register'),
-                                  child: const Text('Create Account'),
+                                  child: Text(s.t('createAccount')),
                                 ),
                               ],
                             ),

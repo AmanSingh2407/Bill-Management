@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/l10n/locale_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../business/presentation/business_controller.dart';
 
@@ -10,69 +11,70 @@ class CreateHubScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final activeBiz = ref.watch(businessControllerProvider).activeBusiness;
+    final s = ref.watch(stringsProvider);
 
     final items = [
       (
         icon: Icons.receipt_long_rounded,
         color: AppColors.primaryNavy,
-        title: 'New GST / Non-GST Invoice',
-        subtitle: 'Create Tax Invoice, Bill of Supply, or Non-GST bill',
+        title: s.t('newInvoiceTitle'),
+        subtitle: s.t('newInvoiceSub'),
         route: '/invoices/new',
       ),
       (
         icon: Icons.qr_code_scanner_rounded,
         color: AppColors.secondaryBlue,
-        title: 'Scan Product Barcode',
-        subtitle: 'EAN-13, Code 128, QR code lookup & rapid billing',
+        title: s.t('scanProductTitle'),
+        subtitle: s.t('scanProductSub'),
         route: '/barcode-scan',
       ),
       (
         icon: Icons.edit_note_rounded,
         color: AppColors.successGreen,
-        title: 'Manual Product Entry',
-        subtitle: 'Add a custom line item or register a new product',
+        title: s.t('manualProductTitle'),
+        subtitle: s.t('manualProductSub'),
         route: '/products/new',
       ),
       (
         icon: Icons.qr_code_2_rounded,
         color: const Color(0xFF0369A1),
-        title: 'Generate Barcode Labels',
-        subtitle: 'Create Code 128, EAN-13, QR & print thermal labels',
+        title: s.t('genBarcodeTitle'),
+        subtitle: s.t('genBarcodeSub'),
         route: '/barcode-generator',
       ),
       (
         icon: Icons.request_quote_rounded,
         color: AppColors.warningOrange,
-        title: 'Quotation / Proforma',
-        subtitle: 'Generate estimates, proformas & delivery challans',
+        title: s.t('quotationTitle'),
+        subtitle: s.t('quotationSub'),
         route: '/quotations/new',
       ),
       (
         icon: Icons.person_add_alt_1_rounded,
         color: const Color(0xFF0F766E),
-        title: 'Add Customer',
-        subtitle: 'Save customer GSTIN, billing & shipping addresses',
+        title: s.t('addCustomer'),
+        subtitle: s.t('addCustomerSub'),
         route: '/customers/new',
       ),
       (
         icon: Icons.payments_outlined,
         color: const Color(0xFF4338CA),
-        title: 'Record Payment',
-        subtitle: 'Log Cash, UPI, Bank Transfer, Card, or Cheque',
+        title: s.t('recordPayment'),
+        subtitle: s.t('recordPaymentSub'),
         route: '/payments/new',
       ),
       (
         icon: Icons.account_balance_wallet_outlined,
         color: const Color(0xFFB45309),
-        title: 'Record Expense',
-        subtitle: 'Track vendor payouts, categories & receipt photos',
+        title: s.t('recordExpenseTitle'),
+        subtitle: s.t('recordExpenseSub'),
         route: '/expenses/new',
       ),
     ];
 
     return Scaffold(
       backgroundColor: AppColors.lightBackground,
-      appBar: AppBar(title: const Text('Create New Document')),
+      appBar: AppBar(title: Text(s.t('createNewDoc'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

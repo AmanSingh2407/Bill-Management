@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../l10n/locale_controller.dart';
 import '../network/connectivity_service.dart';
 import '../theme/app_theme.dart';
 
@@ -12,6 +13,7 @@ class OfflineBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final conn = ref.watch(connectivityServiceProvider);
+    final s = ref.watch(stringsProvider);
 
     final showBanner = conn.status == ConnectionStatus.offline ||
         conn.status == ConnectionStatus.serverUnavailable ||
@@ -33,8 +35,8 @@ class OfflineBanner extends ConsumerWidget {
     final message = isError
         ? 'Sync paused — ${conn.lastSyncError ?? "Tap Sync Queue to review."}'
         : conn.status == ConnectionStatus.offline
-            ? 'Offline Mode — Changes are saved locally in SQLite and queued for sync.'
-            : 'Server Unavailable — Operating offline with local SQLite cache.';
+            ? s.t('offlineBannerNoNet')
+            : s.t('offlineBannerServerDown');
 
     return InkWell(
       onTap: () => context.push('/sync'),

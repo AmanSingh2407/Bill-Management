@@ -25,6 +25,7 @@ import '../../features/products/presentation/product_detail_screen.dart';
 import '../../features/products/presentation/product_form_screen.dart';
 import '../../features/products/presentation/products_screen.dart';
 import '../../features/synchronization/presentation/sync_status_screen.dart';
+import '../l10n/language_selector_screen.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_shell.dart';
 
@@ -206,6 +207,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/sync',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, __) => const SyncStatusScreen(),
+      ),
+      GoRoute(
+        path: '/language',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const LanguageSelectorScreen(),
       ),
       GoRoute(
         path: '/invoices/new',

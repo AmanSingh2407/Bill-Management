@@ -11,6 +11,7 @@ class SecureStorageService {
   static const _keyUserJson = 'auth_user_json';
   static const _keyActiveBusinessId = 'active_business_id';
   static const _keyDeviceUuid = 'device_uuid';
+  static const _keyLocaleCode = 'app_locale_code';
 
   Future<void> saveTokens({
     required String accessToken,
@@ -34,6 +35,10 @@ class SecureStorageService {
   Future<void> saveDeviceUuid(String uuid) =>
       _storage.write(key: _keyDeviceUuid, value: uuid);
   Future<String?> getDeviceUuid() => _storage.read(key: _keyDeviceUuid);
+
+  Future<void> saveLocaleCode(String languageCode) =>
+      _storage.write(key: _keyLocaleCode, value: languageCode);
+  Future<String?> getLocaleCode() => _storage.read(key: _keyLocaleCode);
 
   Future<void> clearSession() async {
     await _storage.delete(key: _keyAccessToken);

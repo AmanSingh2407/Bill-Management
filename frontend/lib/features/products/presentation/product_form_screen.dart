@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/errors/app_exception.dart';
+import '../../../core/l10n/locale_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../barcode/domain/barcode_utils.dart';
@@ -204,7 +205,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     }
 
     setState(() => _isListening = true);
+    final speechLocale = ref.read(activeLanguageProvider).speechLocaleId;
     await _speech.listen(
+      localeId: speechLocale,
       onResult: (result) {
         if (!mounted) return;
         final words = result.recognizedWords.trim();
@@ -407,6 +410,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   @override
   Widget build(BuildContext context) {
     final pState = ref.watch(productsControllerProvider);
+    final s = ref.watch(stringsProvider);
     final isEdit = widget.existing != null;
 
     return Scaffold(
@@ -414,8 +418,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       appBar: AppBar(
         title: Text(
           widget.quickAddMode
-              ? 'Manual Item Entry'
-              : (isEdit ? 'Edit Product' : 'Add Product / Service'),
+              ? s.t('manualProductTitle')
+              : (isEdit ? s.t('updateProduct') : s.t('addProduct')),
         ),
       ),
       body: Form(
@@ -450,9 +454,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'Voice Product Listing',
-                                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                              Text(
+                                s.t('voiceListing'),
+                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                               ),
                               Text(
                                 _isListening
@@ -476,7 +480,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                           onPressed: _toggleVoiceListening,
                           icon: Icon(_isListening ? Icons.stop_rounded : Icons.mic_none_rounded,
                               size: 18),
-                          label: Text(_isListening ? 'Stop' : 'Speak'),
+                          label: Text(_isListening ? s.t('stop') : s.t('speak')),
                         ),
                       ],
                     ),
@@ -860,7 +864,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                   : Text(
                       widget.quickAddMode
                           ? (_saveToCatalogue ? 'Save & Add to Invoice' : 'Add One-Time Item')
-                          : (isEdit ? 'Update Product' : 'Save Product'),
+                          : (isEdit ? s.t('updateProduct') : s.t('saveProduct')),
                     ),
             ),
             if (!isEdit && !widget.quickAddMode) ...[
@@ -869,7 +873,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                 style: OutlinedButton.styleFrom(minimumSize: const Size(double.infinity, 46)),
                 onPressed: _saving ? null : () => _submit(listenNextAfterSave: true),
                 icon: const Icon(Icons.mic_rounded, size: 18),
-                label: const Text('Save & Speak Next Product'),
+                label: Text(s.t('saveAndSpeakNext')),
               ),
             ],
           ],

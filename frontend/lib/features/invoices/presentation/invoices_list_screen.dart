@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../../core/l10n/locale_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/money_utils.dart';
 import '../domain/invoice_models.dart';
@@ -34,6 +35,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(invoicesControllerProvider);
     final ctrl = ref.read(invoicesControllerProvider.notifier);
+    final s = ref.watch(stringsProvider);
 
     return Scaffold(
       backgroundColor: AppColors.lightBackground,
@@ -158,7 +160,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
         foregroundColor: Colors.white,
         onPressed: () => context.push('/invoices/new'),
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Prepare Invoice'),
+        label: Text(s.t('prepareInvoice')),
       ),
     );
   }
