@@ -1,0 +1,29 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+backend/.env
+
+# Node.js
+node_modules/
+backend/node_modules/
+backend/uploads/
+npm-debug.log*
+
+# Flutter / Dart / Gradle / Windows
+.dart_tool/
+.packages
+build/
+**/build/
+**/.dart_tool/
+**/ephemeral/
+**/.gradle/
+**/local.properties
+*.iml
+.idea/
+.vscode/
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
