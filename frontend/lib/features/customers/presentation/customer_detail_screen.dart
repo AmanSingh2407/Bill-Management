@@ -130,7 +130,7 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
                                       await ref
                                           .read(customersControllerProvider.notifier)
                                           .load(syncRemote: false);
-                                      if (mounted) context.pop();
+                                      if (context.mounted) context.pop();
                                     },
                                     child: const Text('Deactivate'),
                                   )

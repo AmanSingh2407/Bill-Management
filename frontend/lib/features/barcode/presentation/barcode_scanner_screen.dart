@@ -42,7 +42,7 @@ class _BarcodeScannerScreenState extends ConsumerState<BarcodeScannerScreen> {
         BarcodeFormat.upcE,
         BarcodeFormat.code128,
         BarcodeFormat.code39,
-        BarcodeFormat.itf,
+        BarcodeFormat.itf14,
         BarcodeFormat.qrCode,
       ],
       detectionSpeed: DetectionSpeed.normal,
@@ -153,7 +153,7 @@ class _BarcodeScannerScreenState extends ConsumerState<BarcodeScannerScreen> {
               children: [
                 MobileScanner(
                   controller: _scannerController,
-                  errorBuilder: (context, error, child) {
+                  errorBuilder: (context, error) {
                     return Container(
                       color: AppColors.primaryNavy,
                       padding: const EdgeInsets.all(24),
