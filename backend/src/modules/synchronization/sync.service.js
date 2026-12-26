@@ -3,6 +3,7 @@ const db = require('../../config/db');
 const customersService = require('../customers/customers.service');
 const productsService = require('../products/products.service');
 const invoicesService = require('../invoices/invoices.service');
+const templatesService = require('../templates/templates.service');
 const { ConflictError, ForbiddenError, NotFoundError } = require('../../shared/errors');
 const { PERMISSIONS } = require('../../shared/permissions');
 
@@ -12,6 +13,7 @@ const ENTITY_WRITE_PERMISSION = Object.freeze({
   category: PERMISSIONS.PRODUCTS_WRITE,
   unit: PERMISSIONS.PRODUCTS_WRITE,
   business_settings: PERMISSIONS.SETTINGS_WRITE,
+  template: PERMISSIONS.TEMPLATES_WRITE,
   invoice: PERMISSIONS.INVOICES_CREATE,
   payment: PERMISSIONS.PAYMENTS_WRITE,
 });
@@ -238,6 +240,25 @@ async function pushOperations(
         } else if (op.action === 'DELETE') {
           entity = await invoicesService.deleteDraftInvoice(businessId, op.entityId, userId, ipAddress);
         }
+      } else if (op.entityType === 'template') {
+        if (op.action === 'CREATE') {
+          entity = await templatesService.createTemplate(
+            businessId,
+            userId,
+            { ...(op.payload || {}), id: op.entityId },
+            ipAddress
+          );
+        } else if (op.action === 'UPDATE') {
+          entity = await templatesService.updateTemplate(
+            businessId,
+            op.entityId,
+            userId,
+            { ...(op.payload || {}), baseVersion: op.baseVersion },
+            ipAddress
+          );
+        } else if (op.action === 'DELETE') {
+          entity = await templatesService.deleteTemplate(businessId, op.entityId, userId, ipAddress);
+        }
       } else if (op.entityType === 'payment') {
         if (op.action === 'CREATE') {
           entity = await invoicesService.recordPayment(
@@ -322,6 +343,8 @@ async function pullChanges(businessId, since = null, limit = 500) {
     businessSettings,
     invoices,
     invoicePayments,
+    invoiceTemplates,
+    templateVersions,
   ] = await Promise.all([
     db.query(
       'SELECT * FROM customers WHERE business_id = ? AND updated_at > ? ORDER BY updated_at ASC LIMIT ?',
@@ -363,6 +386,14 @@ async function pullChanges(businessId, since = null, limit = 500) {
       'SELECT * FROM invoice_payments WHERE business_id = ? AND updated_at > ? ORDER BY updated_at ASC LIMIT ?',
       [businessId, validSince, maxRows]
     ),
+    db.query(
+      'SELECT * FROM invoice_templates WHERE business_id = ? AND updated_at > ? ORDER BY updated_at ASC LIMIT ?',
+      [businessId, validSince, maxRows]
+    ),
+    db.query(
+      'SELECT * FROM template_versions WHERE business_id = ? AND created_at > ? ORDER BY created_at ASC LIMIT ?',
+      [businessId, validSince, maxRows]
+    ),
   ]);
 
   let invoiceItems = [];
@@ -394,6 +425,8 @@ async function pullChanges(businessId, since = null, limit = 500) {
     invoices,
     invoiceItems,
     invoicePayments,
+    invoiceTemplates,
+    templateVersions,
   };
 }
 

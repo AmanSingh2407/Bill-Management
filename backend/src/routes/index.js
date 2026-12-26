@@ -10,6 +10,7 @@ const taxRatesRoutes = require('../modules/gst/taxRates.routes');
 const gstRoutes = require('../modules/gst/gst.routes');
 const invoicesRoutes = require('../modules/invoices/invoices.routes');
 const quotationsRoutes = require('../modules/quotations/quotations.routes');
+const templatesRoutes = require('../modules/templates/templates.routes');
 const syncRoutes = require('../modules/synchronization/sync.routes');
 
 const router = express.Router();
@@ -36,6 +37,7 @@ router.use('/tax-rates', taxRatesRoutes);
 router.use('/gst', gstRoutes);
 router.use('/invoices', invoicesRoutes);
 router.use('/quotations', quotationsRoutes);
+router.use('/templates', templatesRoutes);
 router.use('/sync', syncRoutes);
 
 module.exports = router;

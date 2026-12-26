@@ -6,6 +6,7 @@ const validate = require('../../middleware/validate');
 const { PERMISSIONS } = require('../../shared/permissions');
 const controller = require('./businesses.controller');
 const schemas = require('./businesses.validation');
+const templatesService = require('../templates/templates.service');
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -102,5 +103,13 @@ router.delete(
 );
 
 router.get('/:id/audit-logs', tenantGuard, requirePermission(PERMISSIONS.AUDIT_READ), controller.listAuditLogs);
+router.get('/:id/templates', tenantGuard, requirePermission(PERMISSIONS.TEMPLATES_READ), async (req, res, next) => {
+  try {
+    const items = await templatesService.listTemplates(req.tenant.businessId);
+    res.json({ success: true, data: { items, presets: templatesService.listPresets() } });
+  } catch (err) {
+    next(err);
+  }
+});
 
 module.exports = router;

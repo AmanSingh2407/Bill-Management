@@ -310,6 +310,12 @@ function createPhase3MockPool() {
     if (norm.startsWith('SELECT * FROM units WHERE')) {
       return [state.units];
     }
+    if (norm.startsWith('SELECT * FROM invoice_templates WHERE')) {
+      return [[]];
+    }
+    if (norm.startsWith('SELECT * FROM template_versions WHERE')) {
+      return [[]];
+    }
     if (norm.startsWith('SELECT * FROM tax_rates WHERE')) {
       return [state.tax_rates];
     }

@@ -13150,6 +13150,1769 @@ class LocalInvoicePaymentsCompanion
   }
 }
 
+class $LocalInvoiceTemplatesTable extends LocalInvoiceTemplates
+    with TableInfo<$LocalInvoiceTemplatesTable, LocalInvoiceTemplate> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalInvoiceTemplatesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _businessIdMeta =
+      const VerificationMeta('businessId');
+  @override
+  late final GeneratedColumn<String> businessId = GeneratedColumn<String>(
+      'business_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+      'name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _descriptionMeta =
+      const VerificationMeta('description');
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+      'description', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _presetKeyMeta =
+      const VerificationMeta('presetKey');
+  @override
+  late final GeneratedColumn<String> presetKey = GeneratedColumn<String>(
+      'preset_key', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _pageSizeMeta =
+      const VerificationMeta('pageSize');
+  @override
+  late final GeneratedColumn<String> pageSize = GeneratedColumn<String>(
+      'page_size', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('A4'));
+  static const VerificationMeta _orientationMeta =
+      const VerificationMeta('orientation');
+  @override
+  late final GeneratedColumn<String> orientation = GeneratedColumn<String>(
+      'orientation', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('PORTRAIT'));
+  static const VerificationMeta _isDefaultMeta =
+      const VerificationMeta('isDefault');
+  @override
+  late final GeneratedColumn<bool> isDefault = GeneratedColumn<bool>(
+      'is_default', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_default" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _activeVersionIdMeta =
+      const VerificationMeta('activeVersionId');
+  @override
+  late final GeneratedColumn<String> activeVersionId = GeneratedColumn<String>(
+      'active_version_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _activeVersionNumberMeta =
+      const VerificationMeta('activeVersionNumber');
+  @override
+  late final GeneratedColumn<int> activeVersionNumber = GeneratedColumn<int>(
+      'active_version_number', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _schemaJsonMeta =
+      const VerificationMeta('schemaJson');
+  @override
+  late final GeneratedColumn<String> schemaJson = GeneratedColumn<String>(
+      'schema_json', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _logoLocalPathMeta =
+      const VerificationMeta('logoLocalPath');
+  @override
+  late final GeneratedColumn<String> logoLocalPath = GeneratedColumn<String>(
+      'logo_local_path', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _signatureLocalPathMeta =
+      const VerificationMeta('signatureLocalPath');
+  @override
+  late final GeneratedColumn<String> signatureLocalPath =
+      GeneratedColumn<String>('signature_local_path', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _stampLocalPathMeta =
+      const VerificationMeta('stampLocalPath');
+  @override
+  late final GeneratedColumn<String> stampLocalPath = GeneratedColumn<String>(
+      'stamp_local_path', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _versionMeta =
+      const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+      'version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _localRevisionMeta =
+      const VerificationMeta('localRevision');
+  @override
+  late final GeneratedColumn<int> localRevision = GeneratedColumn<int>(
+      'local_revision', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _syncStatusMeta =
+      const VerificationMeta('syncStatus');
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+      'sync_status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('PENDING'));
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      defaultValue: currentDateAndTime);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      defaultValue: currentDateAndTime);
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        businessId,
+        name,
+        description,
+        presetKey,
+        pageSize,
+        orientation,
+        isDefault,
+        activeVersionId,
+        activeVersionNumber,
+        schemaJson,
+        logoLocalPath,
+        signatureLocalPath,
+        stampLocalPath,
+        version,
+        localRevision,
+        syncStatus,
+        createdAt,
+        updatedAt,
+        deletedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_invoice_templates';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<LocalInvoiceTemplate> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('business_id')) {
+      context.handle(
+          _businessIdMeta,
+          businessId.isAcceptableOrUnknown(
+              data['business_id']!, _businessIdMeta));
+    } else if (isInserting) {
+      context.missing(_businessIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+          _descriptionMeta,
+          description.isAcceptableOrUnknown(
+              data['description']!, _descriptionMeta));
+    }
+    if (data.containsKey('preset_key')) {
+      context.handle(_presetKeyMeta,
+          presetKey.isAcceptableOrUnknown(data['preset_key']!, _presetKeyMeta));
+    }
+    if (data.containsKey('page_size')) {
+      context.handle(_pageSizeMeta,
+          pageSize.isAcceptableOrUnknown(data['page_size']!, _pageSizeMeta));
+    }
+    if (data.containsKey('orientation')) {
+      context.handle(
+          _orientationMeta,
+          orientation.isAcceptableOrUnknown(
+              data['orientation']!, _orientationMeta));
+    }
+    if (data.containsKey('is_default')) {
+      context.handle(_isDefaultMeta,
+          isDefault.isAcceptableOrUnknown(data['is_default']!, _isDefaultMeta));
+    }
+    if (data.containsKey('active_version_id')) {
+      context.handle(
+          _activeVersionIdMeta,
+          activeVersionId.isAcceptableOrUnknown(
+              data['active_version_id']!, _activeVersionIdMeta));
+    }
+    if (data.containsKey('active_version_number')) {
+      context.handle(
+          _activeVersionNumberMeta,
+          activeVersionNumber.isAcceptableOrUnknown(
+              data['active_version_number']!, _activeVersionNumberMeta));
+    }
+    if (data.containsKey('schema_json')) {
+      context.handle(
+          _schemaJsonMeta,
+          schemaJson.isAcceptableOrUnknown(
+              data['schema_json']!, _schemaJsonMeta));
+    } else if (isInserting) {
+      context.missing(_schemaJsonMeta);
+    }
+    if (data.containsKey('logo_local_path')) {
+      context.handle(
+          _logoLocalPathMeta,
+          logoLocalPath.isAcceptableOrUnknown(
+              data['logo_local_path']!, _logoLocalPathMeta));
+    }
+    if (data.containsKey('signature_local_path')) {
+      context.handle(
+          _signatureLocalPathMeta,
+          signatureLocalPath.isAcceptableOrUnknown(
+              data['signature_local_path']!, _signatureLocalPathMeta));
+    }
+    if (data.containsKey('stamp_local_path')) {
+      context.handle(
+          _stampLocalPathMeta,
+          stampLocalPath.isAcceptableOrUnknown(
+              data['stamp_local_path']!, _stampLocalPathMeta));
+    }
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta,
+          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    }
+    if (data.containsKey('local_revision')) {
+      context.handle(
+          _localRevisionMeta,
+          localRevision.isAcceptableOrUnknown(
+              data['local_revision']!, _localRevisionMeta));
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+          _syncStatusMeta,
+          syncStatus.isAcceptableOrUnknown(
+              data['sync_status']!, _syncStatusMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalInvoiceTemplate map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalInvoiceTemplate(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      businessId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}business_id'])!,
+      name: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      description: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}description']),
+      presetKey: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}preset_key']),
+      pageSize: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}page_size'])!,
+      orientation: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}orientation'])!,
+      isDefault: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_default'])!,
+      activeVersionId: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}active_version_id']),
+      activeVersionNumber: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}active_version_number'])!,
+      schemaJson: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}schema_json'])!,
+      logoLocalPath: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}logo_local_path']),
+      signatureLocalPath: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}signature_local_path']),
+      stampLocalPath: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}stamp_local_path']),
+      version: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      localRevision: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}local_revision'])!,
+      syncStatus: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
+    );
+  }
+
+  @override
+  $LocalInvoiceTemplatesTable createAlias(String alias) {
+    return $LocalInvoiceTemplatesTable(attachedDatabase, alias);
+  }
+}
+
+class LocalInvoiceTemplate extends DataClass
+    implements Insertable<LocalInvoiceTemplate> {
+  final String id;
+  final String businessId;
+  final String name;
+  final String? description;
+  final String? presetKey;
+  final String pageSize;
+  final String orientation;
+  final bool isDefault;
+  final String? activeVersionId;
+  final int activeVersionNumber;
+  final String schemaJson;
+  final String? logoLocalPath;
+  final String? signatureLocalPath;
+  final String? stampLocalPath;
+  final int version;
+  final int localRevision;
+  final String syncStatus;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const LocalInvoiceTemplate(
+      {required this.id,
+      required this.businessId,
+      required this.name,
+      this.description,
+      this.presetKey,
+      required this.pageSize,
+      required this.orientation,
+      required this.isDefault,
+      this.activeVersionId,
+      required this.activeVersionNumber,
+      required this.schemaJson,
+      this.logoLocalPath,
+      this.signatureLocalPath,
+      this.stampLocalPath,
+      required this.version,
+      required this.localRevision,
+      required this.syncStatus,
+      required this.createdAt,
+      required this.updatedAt,
+      this.deletedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['business_id'] = Variable<String>(businessId);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    if (!nullToAbsent || presetKey != null) {
+      map['preset_key'] = Variable<String>(presetKey);
+    }
+    map['page_size'] = Variable<String>(pageSize);
+    map['orientation'] = Variable<String>(orientation);
+    map['is_default'] = Variable<bool>(isDefault);
+    if (!nullToAbsent || activeVersionId != null) {
+      map['active_version_id'] = Variable<String>(activeVersionId);
+    }
+    map['active_version_number'] = Variable<int>(activeVersionNumber);
+    map['schema_json'] = Variable<String>(schemaJson);
+    if (!nullToAbsent || logoLocalPath != null) {
+      map['logo_local_path'] = Variable<String>(logoLocalPath);
+    }
+    if (!nullToAbsent || signatureLocalPath != null) {
+      map['signature_local_path'] = Variable<String>(signatureLocalPath);
+    }
+    if (!nullToAbsent || stampLocalPath != null) {
+      map['stamp_local_path'] = Variable<String>(stampLocalPath);
+    }
+    map['version'] = Variable<int>(version);
+    map['local_revision'] = Variable<int>(localRevision);
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  LocalInvoiceTemplatesCompanion toCompanion(bool nullToAbsent) {
+    return LocalInvoiceTemplatesCompanion(
+      id: Value(id),
+      businessId: Value(businessId),
+      name: Value(name),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      presetKey: presetKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(presetKey),
+      pageSize: Value(pageSize),
+      orientation: Value(orientation),
+      isDefault: Value(isDefault),
+      activeVersionId: activeVersionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(activeVersionId),
+      activeVersionNumber: Value(activeVersionNumber),
+      schemaJson: Value(schemaJson),
+      logoLocalPath: logoLocalPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(logoLocalPath),
+      signatureLocalPath: signatureLocalPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(signatureLocalPath),
+      stampLocalPath: stampLocalPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(stampLocalPath),
+      version: Value(version),
+      localRevision: Value(localRevision),
+      syncStatus: Value(syncStatus),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory LocalInvoiceTemplate.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalInvoiceTemplate(
+      id: serializer.fromJson<String>(json['id']),
+      businessId: serializer.fromJson<String>(json['businessId']),
+      name: serializer.fromJson<String>(json['name']),
+      description: serializer.fromJson<String?>(json['description']),
+      presetKey: serializer.fromJson<String?>(json['presetKey']),
+      pageSize: serializer.fromJson<String>(json['pageSize']),
+      orientation: serializer.fromJson<String>(json['orientation']),
+      isDefault: serializer.fromJson<bool>(json['isDefault']),
+      activeVersionId: serializer.fromJson<String?>(json['activeVersionId']),
+      activeVersionNumber:
+          serializer.fromJson<int>(json['activeVersionNumber']),
+      schemaJson: serializer.fromJson<String>(json['schemaJson']),
+      logoLocalPath: serializer.fromJson<String?>(json['logoLocalPath']),
+      signatureLocalPath:
+          serializer.fromJson<String?>(json['signatureLocalPath']),
+      stampLocalPath: serializer.fromJson<String?>(json['stampLocalPath']),
+      version: serializer.fromJson<int>(json['version']),
+      localRevision: serializer.fromJson<int>(json['localRevision']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'businessId': serializer.toJson<String>(businessId),
+      'name': serializer.toJson<String>(name),
+      'description': serializer.toJson<String?>(description),
+      'presetKey': serializer.toJson<String?>(presetKey),
+      'pageSize': serializer.toJson<String>(pageSize),
+      'orientation': serializer.toJson<String>(orientation),
+      'isDefault': serializer.toJson<bool>(isDefault),
+      'activeVersionId': serializer.toJson<String?>(activeVersionId),
+      'activeVersionNumber': serializer.toJson<int>(activeVersionNumber),
+      'schemaJson': serializer.toJson<String>(schemaJson),
+      'logoLocalPath': serializer.toJson<String?>(logoLocalPath),
+      'signatureLocalPath': serializer.toJson<String?>(signatureLocalPath),
+      'stampLocalPath': serializer.toJson<String?>(stampLocalPath),
+      'version': serializer.toJson<int>(version),
+      'localRevision': serializer.toJson<int>(localRevision),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  LocalInvoiceTemplate copyWith(
+          {String? id,
+          String? businessId,
+          String? name,
+          Value<String?> description = const Value.absent(),
+          Value<String?> presetKey = const Value.absent(),
+          String? pageSize,
+          String? orientation,
+          bool? isDefault,
+          Value<String?> activeVersionId = const Value.absent(),
+          int? activeVersionNumber,
+          String? schemaJson,
+          Value<String?> logoLocalPath = const Value.absent(),
+          Value<String?> signatureLocalPath = const Value.absent(),
+          Value<String?> stampLocalPath = const Value.absent(),
+          int? version,
+          int? localRevision,
+          String? syncStatus,
+          DateTime? createdAt,
+          DateTime? updatedAt,
+          Value<DateTime?> deletedAt = const Value.absent()}) =>
+      LocalInvoiceTemplate(
+        id: id ?? this.id,
+        businessId: businessId ?? this.businessId,
+        name: name ?? this.name,
+        description: description.present ? description.value : this.description,
+        presetKey: presetKey.present ? presetKey.value : this.presetKey,
+        pageSize: pageSize ?? this.pageSize,
+        orientation: orientation ?? this.orientation,
+        isDefault: isDefault ?? this.isDefault,
+        activeVersionId: activeVersionId.present
+            ? activeVersionId.value
+            : this.activeVersionId,
+        activeVersionNumber: activeVersionNumber ?? this.activeVersionNumber,
+        schemaJson: schemaJson ?? this.schemaJson,
+        logoLocalPath:
+            logoLocalPath.present ? logoLocalPath.value : this.logoLocalPath,
+        signatureLocalPath: signatureLocalPath.present
+            ? signatureLocalPath.value
+            : this.signatureLocalPath,
+        stampLocalPath:
+            stampLocalPath.present ? stampLocalPath.value : this.stampLocalPath,
+        version: version ?? this.version,
+        localRevision: localRevision ?? this.localRevision,
+        syncStatus: syncStatus ?? this.syncStatus,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+      );
+  LocalInvoiceTemplate copyWithCompanion(LocalInvoiceTemplatesCompanion data) {
+    return LocalInvoiceTemplate(
+      id: data.id.present ? data.id.value : this.id,
+      businessId:
+          data.businessId.present ? data.businessId.value : this.businessId,
+      name: data.name.present ? data.name.value : this.name,
+      description:
+          data.description.present ? data.description.value : this.description,
+      presetKey: data.presetKey.present ? data.presetKey.value : this.presetKey,
+      pageSize: data.pageSize.present ? data.pageSize.value : this.pageSize,
+      orientation:
+          data.orientation.present ? data.orientation.value : this.orientation,
+      isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
+      activeVersionId: data.activeVersionId.present
+          ? data.activeVersionId.value
+          : this.activeVersionId,
+      activeVersionNumber: data.activeVersionNumber.present
+          ? data.activeVersionNumber.value
+          : this.activeVersionNumber,
+      schemaJson:
+          data.schemaJson.present ? data.schemaJson.value : this.schemaJson,
+      logoLocalPath: data.logoLocalPath.present
+          ? data.logoLocalPath.value
+          : this.logoLocalPath,
+      signatureLocalPath: data.signatureLocalPath.present
+          ? data.signatureLocalPath.value
+          : this.signatureLocalPath,
+      stampLocalPath: data.stampLocalPath.present
+          ? data.stampLocalPath.value
+          : this.stampLocalPath,
+      version: data.version.present ? data.version.value : this.version,
+      localRevision: data.localRevision.present
+          ? data.localRevision.value
+          : this.localRevision,
+      syncStatus:
+          data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalInvoiceTemplate(')
+          ..write('id: $id, ')
+          ..write('businessId: $businessId, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('presetKey: $presetKey, ')
+          ..write('pageSize: $pageSize, ')
+          ..write('orientation: $orientation, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('activeVersionId: $activeVersionId, ')
+          ..write('activeVersionNumber: $activeVersionNumber, ')
+          ..write('schemaJson: $schemaJson, ')
+          ..write('logoLocalPath: $logoLocalPath, ')
+          ..write('signatureLocalPath: $signatureLocalPath, ')
+          ..write('stampLocalPath: $stampLocalPath, ')
+          ..write('version: $version, ')
+          ..write('localRevision: $localRevision, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id,
+      businessId,
+      name,
+      description,
+      presetKey,
+      pageSize,
+      orientation,
+      isDefault,
+      activeVersionId,
+      activeVersionNumber,
+      schemaJson,
+      logoLocalPath,
+      signatureLocalPath,
+      stampLocalPath,
+      version,
+      localRevision,
+      syncStatus,
+      createdAt,
+      updatedAt,
+      deletedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalInvoiceTemplate &&
+          other.id == this.id &&
+          other.businessId == this.businessId &&
+          other.name == this.name &&
+          other.description == this.description &&
+          other.presetKey == this.presetKey &&
+          other.pageSize == this.pageSize &&
+          other.orientation == this.orientation &&
+          other.isDefault == this.isDefault &&
+          other.activeVersionId == this.activeVersionId &&
+          other.activeVersionNumber == this.activeVersionNumber &&
+          other.schemaJson == this.schemaJson &&
+          other.logoLocalPath == this.logoLocalPath &&
+          other.signatureLocalPath == this.signatureLocalPath &&
+          other.stampLocalPath == this.stampLocalPath &&
+          other.version == this.version &&
+          other.localRevision == this.localRevision &&
+          other.syncStatus == this.syncStatus &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class LocalInvoiceTemplatesCompanion
+    extends UpdateCompanion<LocalInvoiceTemplate> {
+  final Value<String> id;
+  final Value<String> businessId;
+  final Value<String> name;
+  final Value<String?> description;
+  final Value<String?> presetKey;
+  final Value<String> pageSize;
+  final Value<String> orientation;
+  final Value<bool> isDefault;
+  final Value<String?> activeVersionId;
+  final Value<int> activeVersionNumber;
+  final Value<String> schemaJson;
+  final Value<String?> logoLocalPath;
+  final Value<String?> signatureLocalPath;
+  final Value<String?> stampLocalPath;
+  final Value<int> version;
+  final Value<int> localRevision;
+  final Value<String> syncStatus;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const LocalInvoiceTemplatesCompanion({
+    this.id = const Value.absent(),
+    this.businessId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.description = const Value.absent(),
+    this.presetKey = const Value.absent(),
+    this.pageSize = const Value.absent(),
+    this.orientation = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.activeVersionId = const Value.absent(),
+    this.activeVersionNumber = const Value.absent(),
+    this.schemaJson = const Value.absent(),
+    this.logoLocalPath = const Value.absent(),
+    this.signatureLocalPath = const Value.absent(),
+    this.stampLocalPath = const Value.absent(),
+    this.version = const Value.absent(),
+    this.localRevision = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalInvoiceTemplatesCompanion.insert({
+    required String id,
+    required String businessId,
+    required String name,
+    this.description = const Value.absent(),
+    this.presetKey = const Value.absent(),
+    this.pageSize = const Value.absent(),
+    this.orientation = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.activeVersionId = const Value.absent(),
+    this.activeVersionNumber = const Value.absent(),
+    required String schemaJson,
+    this.logoLocalPath = const Value.absent(),
+    this.signatureLocalPath = const Value.absent(),
+    this.stampLocalPath = const Value.absent(),
+    this.version = const Value.absent(),
+    this.localRevision = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        businessId = Value(businessId),
+        name = Value(name),
+        schemaJson = Value(schemaJson);
+  static Insertable<LocalInvoiceTemplate> custom({
+    Expression<String>? id,
+    Expression<String>? businessId,
+    Expression<String>? name,
+    Expression<String>? description,
+    Expression<String>? presetKey,
+    Expression<String>? pageSize,
+    Expression<String>? orientation,
+    Expression<bool>? isDefault,
+    Expression<String>? activeVersionId,
+    Expression<int>? activeVersionNumber,
+    Expression<String>? schemaJson,
+    Expression<String>? logoLocalPath,
+    Expression<String>? signatureLocalPath,
+    Expression<String>? stampLocalPath,
+    Expression<int>? version,
+    Expression<int>? localRevision,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (businessId != null) 'business_id': businessId,
+      if (name != null) 'name': name,
+      if (description != null) 'description': description,
+      if (presetKey != null) 'preset_key': presetKey,
+      if (pageSize != null) 'page_size': pageSize,
+      if (orientation != null) 'orientation': orientation,
+      if (isDefault != null) 'is_default': isDefault,
+      if (activeVersionId != null) 'active_version_id': activeVersionId,
+      if (activeVersionNumber != null)
+        'active_version_number': activeVersionNumber,
+      if (schemaJson != null) 'schema_json': schemaJson,
+      if (logoLocalPath != null) 'logo_local_path': logoLocalPath,
+      if (signatureLocalPath != null)
+        'signature_local_path': signatureLocalPath,
+      if (stampLocalPath != null) 'stamp_local_path': stampLocalPath,
+      if (version != null) 'version': version,
+      if (localRevision != null) 'local_revision': localRevision,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalInvoiceTemplatesCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? businessId,
+      Value<String>? name,
+      Value<String?>? description,
+      Value<String?>? presetKey,
+      Value<String>? pageSize,
+      Value<String>? orientation,
+      Value<bool>? isDefault,
+      Value<String?>? activeVersionId,
+      Value<int>? activeVersionNumber,
+      Value<String>? schemaJson,
+      Value<String?>? logoLocalPath,
+      Value<String?>? signatureLocalPath,
+      Value<String?>? stampLocalPath,
+      Value<int>? version,
+      Value<int>? localRevision,
+      Value<String>? syncStatus,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<DateTime?>? deletedAt,
+      Value<int>? rowid}) {
+    return LocalInvoiceTemplatesCompanion(
+      id: id ?? this.id,
+      businessId: businessId ?? this.businessId,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      presetKey: presetKey ?? this.presetKey,
+      pageSize: pageSize ?? this.pageSize,
+      orientation: orientation ?? this.orientation,
+      isDefault: isDefault ?? this.isDefault,
+      activeVersionId: activeVersionId ?? this.activeVersionId,
+      activeVersionNumber: activeVersionNumber ?? this.activeVersionNumber,
+      schemaJson: schemaJson ?? this.schemaJson,
+      logoLocalPath: logoLocalPath ?? this.logoLocalPath,
+      signatureLocalPath: signatureLocalPath ?? this.signatureLocalPath,
+      stampLocalPath: stampLocalPath ?? this.stampLocalPath,
+      version: version ?? this.version,
+      localRevision: localRevision ?? this.localRevision,
+      syncStatus: syncStatus ?? this.syncStatus,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (businessId.present) {
+      map['business_id'] = Variable<String>(businessId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (presetKey.present) {
+      map['preset_key'] = Variable<String>(presetKey.value);
+    }
+    if (pageSize.present) {
+      map['page_size'] = Variable<String>(pageSize.value);
+    }
+    if (orientation.present) {
+      map['orientation'] = Variable<String>(orientation.value);
+    }
+    if (isDefault.present) {
+      map['is_default'] = Variable<bool>(isDefault.value);
+    }
+    if (activeVersionId.present) {
+      map['active_version_id'] = Variable<String>(activeVersionId.value);
+    }
+    if (activeVersionNumber.present) {
+      map['active_version_number'] = Variable<int>(activeVersionNumber.value);
+    }
+    if (schemaJson.present) {
+      map['schema_json'] = Variable<String>(schemaJson.value);
+    }
+    if (logoLocalPath.present) {
+      map['logo_local_path'] = Variable<String>(logoLocalPath.value);
+    }
+    if (signatureLocalPath.present) {
+      map['signature_local_path'] = Variable<String>(signatureLocalPath.value);
+    }
+    if (stampLocalPath.present) {
+      map['stamp_local_path'] = Variable<String>(stampLocalPath.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (localRevision.present) {
+      map['local_revision'] = Variable<int>(localRevision.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalInvoiceTemplatesCompanion(')
+          ..write('id: $id, ')
+          ..write('businessId: $businessId, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('presetKey: $presetKey, ')
+          ..write('pageSize: $pageSize, ')
+          ..write('orientation: $orientation, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('activeVersionId: $activeVersionId, ')
+          ..write('activeVersionNumber: $activeVersionNumber, ')
+          ..write('schemaJson: $schemaJson, ')
+          ..write('logoLocalPath: $logoLocalPath, ')
+          ..write('signatureLocalPath: $signatureLocalPath, ')
+          ..write('stampLocalPath: $stampLocalPath, ')
+          ..write('version: $version, ')
+          ..write('localRevision: $localRevision, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalTemplateVersionsTable extends LocalTemplateVersions
+    with TableInfo<$LocalTemplateVersionsTable, LocalTemplateVersion> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalTemplateVersionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _businessIdMeta =
+      const VerificationMeta('businessId');
+  @override
+  late final GeneratedColumn<String> businessId = GeneratedColumn<String>(
+      'business_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _templateIdMeta =
+      const VerificationMeta('templateId');
+  @override
+  late final GeneratedColumn<String> templateId = GeneratedColumn<String>(
+      'template_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES local_invoice_templates (id) ON DELETE CASCADE'));
+  static const VerificationMeta _versionNumberMeta =
+      const VerificationMeta('versionNumber');
+  @override
+  late final GeneratedColumn<int> versionNumber = GeneratedColumn<int>(
+      'version_number', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _schemaJsonMeta =
+      const VerificationMeta('schemaJson');
+  @override
+  late final GeneratedColumn<String> schemaJson = GeneratedColumn<String>(
+      'schema_json', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      defaultValue: currentDateAndTime);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [id, businessId, templateId, versionNumber, schemaJson, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_template_versions';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<LocalTemplateVersion> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('business_id')) {
+      context.handle(
+          _businessIdMeta,
+          businessId.isAcceptableOrUnknown(
+              data['business_id']!, _businessIdMeta));
+    } else if (isInserting) {
+      context.missing(_businessIdMeta);
+    }
+    if (data.containsKey('template_id')) {
+      context.handle(
+          _templateIdMeta,
+          templateId.isAcceptableOrUnknown(
+              data['template_id']!, _templateIdMeta));
+    } else if (isInserting) {
+      context.missing(_templateIdMeta);
+    }
+    if (data.containsKey('version_number')) {
+      context.handle(
+          _versionNumberMeta,
+          versionNumber.isAcceptableOrUnknown(
+              data['version_number']!, _versionNumberMeta));
+    } else if (isInserting) {
+      context.missing(_versionNumberMeta);
+    }
+    if (data.containsKey('schema_json')) {
+      context.handle(
+          _schemaJsonMeta,
+          schemaJson.isAcceptableOrUnknown(
+              data['schema_json']!, _schemaJsonMeta));
+    } else if (isInserting) {
+      context.missing(_schemaJsonMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalTemplateVersion map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalTemplateVersion(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      businessId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}business_id'])!,
+      templateId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}template_id'])!,
+      versionNumber: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}version_number'])!,
+      schemaJson: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}schema_json'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $LocalTemplateVersionsTable createAlias(String alias) {
+    return $LocalTemplateVersionsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalTemplateVersion extends DataClass
+    implements Insertable<LocalTemplateVersion> {
+  final String id;
+  final String businessId;
+  final String templateId;
+  final int versionNumber;
+  final String schemaJson;
+  final DateTime createdAt;
+  const LocalTemplateVersion(
+      {required this.id,
+      required this.businessId,
+      required this.templateId,
+      required this.versionNumber,
+      required this.schemaJson,
+      required this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['business_id'] = Variable<String>(businessId);
+    map['template_id'] = Variable<String>(templateId);
+    map['version_number'] = Variable<int>(versionNumber);
+    map['schema_json'] = Variable<String>(schemaJson);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  LocalTemplateVersionsCompanion toCompanion(bool nullToAbsent) {
+    return LocalTemplateVersionsCompanion(
+      id: Value(id),
+      businessId: Value(businessId),
+      templateId: Value(templateId),
+      versionNumber: Value(versionNumber),
+      schemaJson: Value(schemaJson),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory LocalTemplateVersion.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalTemplateVersion(
+      id: serializer.fromJson<String>(json['id']),
+      businessId: serializer.fromJson<String>(json['businessId']),
+      templateId: serializer.fromJson<String>(json['templateId']),
+      versionNumber: serializer.fromJson<int>(json['versionNumber']),
+      schemaJson: serializer.fromJson<String>(json['schemaJson']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'businessId': serializer.toJson<String>(businessId),
+      'templateId': serializer.toJson<String>(templateId),
+      'versionNumber': serializer.toJson<int>(versionNumber),
+      'schemaJson': serializer.toJson<String>(schemaJson),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  LocalTemplateVersion copyWith(
+          {String? id,
+          String? businessId,
+          String? templateId,
+          int? versionNumber,
+          String? schemaJson,
+          DateTime? createdAt}) =>
+      LocalTemplateVersion(
+        id: id ?? this.id,
+        businessId: businessId ?? this.businessId,
+        templateId: templateId ?? this.templateId,
+        versionNumber: versionNumber ?? this.versionNumber,
+        schemaJson: schemaJson ?? this.schemaJson,
+        createdAt: createdAt ?? this.createdAt,
+      );
+  LocalTemplateVersion copyWithCompanion(LocalTemplateVersionsCompanion data) {
+    return LocalTemplateVersion(
+      id: data.id.present ? data.id.value : this.id,
+      businessId:
+          data.businessId.present ? data.businessId.value : this.businessId,
+      templateId:
+          data.templateId.present ? data.templateId.value : this.templateId,
+      versionNumber: data.versionNumber.present
+          ? data.versionNumber.value
+          : this.versionNumber,
+      schemaJson:
+          data.schemaJson.present ? data.schemaJson.value : this.schemaJson,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalTemplateVersion(')
+          ..write('id: $id, ')
+          ..write('businessId: $businessId, ')
+          ..write('templateId: $templateId, ')
+          ..write('versionNumber: $versionNumber, ')
+          ..write('schemaJson: $schemaJson, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id, businessId, templateId, versionNumber, schemaJson, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalTemplateVersion &&
+          other.id == this.id &&
+          other.businessId == this.businessId &&
+          other.templateId == this.templateId &&
+          other.versionNumber == this.versionNumber &&
+          other.schemaJson == this.schemaJson &&
+          other.createdAt == this.createdAt);
+}
+
+class LocalTemplateVersionsCompanion
+    extends UpdateCompanion<LocalTemplateVersion> {
+  final Value<String> id;
+  final Value<String> businessId;
+  final Value<String> templateId;
+  final Value<int> versionNumber;
+  final Value<String> schemaJson;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const LocalTemplateVersionsCompanion({
+    this.id = const Value.absent(),
+    this.businessId = const Value.absent(),
+    this.templateId = const Value.absent(),
+    this.versionNumber = const Value.absent(),
+    this.schemaJson = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalTemplateVersionsCompanion.insert({
+    required String id,
+    required String businessId,
+    required String templateId,
+    required int versionNumber,
+    required String schemaJson,
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        businessId = Value(businessId),
+        templateId = Value(templateId),
+        versionNumber = Value(versionNumber),
+        schemaJson = Value(schemaJson);
+  static Insertable<LocalTemplateVersion> custom({
+    Expression<String>? id,
+    Expression<String>? businessId,
+    Expression<String>? templateId,
+    Expression<int>? versionNumber,
+    Expression<String>? schemaJson,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (businessId != null) 'business_id': businessId,
+      if (templateId != null) 'template_id': templateId,
+      if (versionNumber != null) 'version_number': versionNumber,
+      if (schemaJson != null) 'schema_json': schemaJson,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalTemplateVersionsCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? businessId,
+      Value<String>? templateId,
+      Value<int>? versionNumber,
+      Value<String>? schemaJson,
+      Value<DateTime>? createdAt,
+      Value<int>? rowid}) {
+    return LocalTemplateVersionsCompanion(
+      id: id ?? this.id,
+      businessId: businessId ?? this.businessId,
+      templateId: templateId ?? this.templateId,
+      versionNumber: versionNumber ?? this.versionNumber,
+      schemaJson: schemaJson ?? this.schemaJson,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (businessId.present) {
+      map['business_id'] = Variable<String>(businessId.value);
+    }
+    if (templateId.present) {
+      map['template_id'] = Variable<String>(templateId.value);
+    }
+    if (versionNumber.present) {
+      map['version_number'] = Variable<int>(versionNumber.value);
+    }
+    if (schemaJson.present) {
+      map['schema_json'] = Variable<String>(schemaJson.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalTemplateVersionsCompanion(')
+          ..write('id: $id, ')
+          ..write('businessId: $businessId, ')
+          ..write('templateId: $templateId, ')
+          ..write('versionNumber: $versionNumber, ')
+          ..write('schemaJson: $schemaJson, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalTemplateAssetsTable extends LocalTemplateAssets
+    with TableInfo<$LocalTemplateAssetsTable, LocalTemplateAsset> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalTemplateAssetsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _businessIdMeta =
+      const VerificationMeta('businessId');
+  @override
+  late final GeneratedColumn<String> businessId = GeneratedColumn<String>(
+      'business_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _templateIdMeta =
+      const VerificationMeta('templateId');
+  @override
+  late final GeneratedColumn<String> templateId = GeneratedColumn<String>(
+      'template_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _assetTypeMeta =
+      const VerificationMeta('assetType');
+  @override
+  late final GeneratedColumn<String> assetType = GeneratedColumn<String>(
+      'asset_type', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _localFilePathMeta =
+      const VerificationMeta('localFilePath');
+  @override
+  late final GeneratedColumn<String> localFilePath = GeneratedColumn<String>(
+      'local_file_path', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _remoteUrlMeta =
+      const VerificationMeta('remoteUrl');
+  @override
+  late final GeneratedColumn<String> remoteUrl = GeneratedColumn<String>(
+      'remote_url', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _syncStatusMeta =
+      const VerificationMeta('syncStatus');
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+      'sync_status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('PENDING'));
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      defaultValue: currentDateAndTime);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        businessId,
+        templateId,
+        assetType,
+        localFilePath,
+        remoteUrl,
+        syncStatus,
+        createdAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_template_assets';
+  @override
+  VerificationContext validateIntegrity(Insertable<LocalTemplateAsset> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('business_id')) {
+      context.handle(
+          _businessIdMeta,
+          businessId.isAcceptableOrUnknown(
+              data['business_id']!, _businessIdMeta));
+    } else if (isInserting) {
+      context.missing(_businessIdMeta);
+    }
+    if (data.containsKey('template_id')) {
+      context.handle(
+          _templateIdMeta,
+          templateId.isAcceptableOrUnknown(
+              data['template_id']!, _templateIdMeta));
+    }
+    if (data.containsKey('asset_type')) {
+      context.handle(_assetTypeMeta,
+          assetType.isAcceptableOrUnknown(data['asset_type']!, _assetTypeMeta));
+    } else if (isInserting) {
+      context.missing(_assetTypeMeta);
+    }
+    if (data.containsKey('local_file_path')) {
+      context.handle(
+          _localFilePathMeta,
+          localFilePath.isAcceptableOrUnknown(
+              data['local_file_path']!, _localFilePathMeta));
+    } else if (isInserting) {
+      context.missing(_localFilePathMeta);
+    }
+    if (data.containsKey('remote_url')) {
+      context.handle(_remoteUrlMeta,
+          remoteUrl.isAcceptableOrUnknown(data['remote_url']!, _remoteUrlMeta));
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+          _syncStatusMeta,
+          syncStatus.isAcceptableOrUnknown(
+              data['sync_status']!, _syncStatusMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalTemplateAsset map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalTemplateAsset(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      businessId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}business_id'])!,
+      templateId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}template_id']),
+      assetType: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}asset_type'])!,
+      localFilePath: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}local_file_path'])!,
+      remoteUrl: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}remote_url']),
+      syncStatus: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $LocalTemplateAssetsTable createAlias(String alias) {
+    return $LocalTemplateAssetsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalTemplateAsset extends DataClass
+    implements Insertable<LocalTemplateAsset> {
+  final String id;
+  final String businessId;
+  final String? templateId;
+  final String assetType;
+  final String localFilePath;
+  final String? remoteUrl;
+  final String syncStatus;
+  final DateTime createdAt;
+  const LocalTemplateAsset(
+      {required this.id,
+      required this.businessId,
+      this.templateId,
+      required this.assetType,
+      required this.localFilePath,
+      this.remoteUrl,
+      required this.syncStatus,
+      required this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['business_id'] = Variable<String>(businessId);
+    if (!nullToAbsent || templateId != null) {
+      map['template_id'] = Variable<String>(templateId);
+    }
+    map['asset_type'] = Variable<String>(assetType);
+    map['local_file_path'] = Variable<String>(localFilePath);
+    if (!nullToAbsent || remoteUrl != null) {
+      map['remote_url'] = Variable<String>(remoteUrl);
+    }
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  LocalTemplateAssetsCompanion toCompanion(bool nullToAbsent) {
+    return LocalTemplateAssetsCompanion(
+      id: Value(id),
+      businessId: Value(businessId),
+      templateId: templateId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(templateId),
+      assetType: Value(assetType),
+      localFilePath: Value(localFilePath),
+      remoteUrl: remoteUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteUrl),
+      syncStatus: Value(syncStatus),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory LocalTemplateAsset.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalTemplateAsset(
+      id: serializer.fromJson<String>(json['id']),
+      businessId: serializer.fromJson<String>(json['businessId']),
+      templateId: serializer.fromJson<String?>(json['templateId']),
+      assetType: serializer.fromJson<String>(json['assetType']),
+      localFilePath: serializer.fromJson<String>(json['localFilePath']),
+      remoteUrl: serializer.fromJson<String?>(json['remoteUrl']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'businessId': serializer.toJson<String>(businessId),
+      'templateId': serializer.toJson<String?>(templateId),
+      'assetType': serializer.toJson<String>(assetType),
+      'localFilePath': serializer.toJson<String>(localFilePath),
+      'remoteUrl': serializer.toJson<String?>(remoteUrl),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  LocalTemplateAsset copyWith(
+          {String? id,
+          String? businessId,
+          Value<String?> templateId = const Value.absent(),
+          String? assetType,
+          String? localFilePath,
+          Value<String?> remoteUrl = const Value.absent(),
+          String? syncStatus,
+          DateTime? createdAt}) =>
+      LocalTemplateAsset(
+        id: id ?? this.id,
+        businessId: businessId ?? this.businessId,
+        templateId: templateId.present ? templateId.value : this.templateId,
+        assetType: assetType ?? this.assetType,
+        localFilePath: localFilePath ?? this.localFilePath,
+        remoteUrl: remoteUrl.present ? remoteUrl.value : this.remoteUrl,
+        syncStatus: syncStatus ?? this.syncStatus,
+        createdAt: createdAt ?? this.createdAt,
+      );
+  LocalTemplateAsset copyWithCompanion(LocalTemplateAssetsCompanion data) {
+    return LocalTemplateAsset(
+      id: data.id.present ? data.id.value : this.id,
+      businessId:
+          data.businessId.present ? data.businessId.value : this.businessId,
+      templateId:
+          data.templateId.present ? data.templateId.value : this.templateId,
+      assetType: data.assetType.present ? data.assetType.value : this.assetType,
+      localFilePath: data.localFilePath.present
+          ? data.localFilePath.value
+          : this.localFilePath,
+      remoteUrl: data.remoteUrl.present ? data.remoteUrl.value : this.remoteUrl,
+      syncStatus:
+          data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalTemplateAsset(')
+          ..write('id: $id, ')
+          ..write('businessId: $businessId, ')
+          ..write('templateId: $templateId, ')
+          ..write('assetType: $assetType, ')
+          ..write('localFilePath: $localFilePath, ')
+          ..write('remoteUrl: $remoteUrl, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, businessId, templateId, assetType,
+      localFilePath, remoteUrl, syncStatus, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalTemplateAsset &&
+          other.id == this.id &&
+          other.businessId == this.businessId &&
+          other.templateId == this.templateId &&
+          other.assetType == this.assetType &&
+          other.localFilePath == this.localFilePath &&
+          other.remoteUrl == this.remoteUrl &&
+          other.syncStatus == this.syncStatus &&
+          other.createdAt == this.createdAt);
+}
+
+class LocalTemplateAssetsCompanion extends UpdateCompanion<LocalTemplateAsset> {
+  final Value<String> id;
+  final Value<String> businessId;
+  final Value<String?> templateId;
+  final Value<String> assetType;
+  final Value<String> localFilePath;
+  final Value<String?> remoteUrl;
+  final Value<String> syncStatus;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const LocalTemplateAssetsCompanion({
+    this.id = const Value.absent(),
+    this.businessId = const Value.absent(),
+    this.templateId = const Value.absent(),
+    this.assetType = const Value.absent(),
+    this.localFilePath = const Value.absent(),
+    this.remoteUrl = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalTemplateAssetsCompanion.insert({
+    required String id,
+    required String businessId,
+    this.templateId = const Value.absent(),
+    required String assetType,
+    required String localFilePath,
+    this.remoteUrl = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        businessId = Value(businessId),
+        assetType = Value(assetType),
+        localFilePath = Value(localFilePath);
+  static Insertable<LocalTemplateAsset> custom({
+    Expression<String>? id,
+    Expression<String>? businessId,
+    Expression<String>? templateId,
+    Expression<String>? assetType,
+    Expression<String>? localFilePath,
+    Expression<String>? remoteUrl,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (businessId != null) 'business_id': businessId,
+      if (templateId != null) 'template_id': templateId,
+      if (assetType != null) 'asset_type': assetType,
+      if (localFilePath != null) 'local_file_path': localFilePath,
+      if (remoteUrl != null) 'remote_url': remoteUrl,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalTemplateAssetsCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? businessId,
+      Value<String?>? templateId,
+      Value<String>? assetType,
+      Value<String>? localFilePath,
+      Value<String?>? remoteUrl,
+      Value<String>? syncStatus,
+      Value<DateTime>? createdAt,
+      Value<int>? rowid}) {
+    return LocalTemplateAssetsCompanion(
+      id: id ?? this.id,
+      businessId: businessId ?? this.businessId,
+      templateId: templateId ?? this.templateId,
+      assetType: assetType ?? this.assetType,
+      localFilePath: localFilePath ?? this.localFilePath,
+      remoteUrl: remoteUrl ?? this.remoteUrl,
+      syncStatus: syncStatus ?? this.syncStatus,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (businessId.present) {
+      map['business_id'] = Variable<String>(businessId.value);
+    }
+    if (templateId.present) {
+      map['template_id'] = Variable<String>(templateId.value);
+    }
+    if (assetType.present) {
+      map['asset_type'] = Variable<String>(assetType.value);
+    }
+    if (localFilePath.present) {
+      map['local_file_path'] = Variable<String>(localFilePath.value);
+    }
+    if (remoteUrl.present) {
+      map['remote_url'] = Variable<String>(remoteUrl.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalTemplateAssetsCompanion(')
+          ..write('id: $id, ')
+          ..write('businessId: $businessId, ')
+          ..write('templateId: $templateId, ')
+          ..write('assetType: $assetType, ')
+          ..write('localFilePath: $localFilePath, ')
+          ..write('remoteUrl: $remoteUrl, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SyncOutboxTable extends SyncOutbox
     with TableInfo<$SyncOutboxTable, SyncOutboxData> {
   @override
@@ -15514,6 +17277,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $LocalInvoiceItemsTable(this);
   late final $LocalInvoicePaymentsTable localInvoicePayments =
       $LocalInvoicePaymentsTable(this);
+  late final $LocalInvoiceTemplatesTable localInvoiceTemplates =
+      $LocalInvoiceTemplatesTable(this);
+  late final $LocalTemplateVersionsTable localTemplateVersions =
+      $LocalTemplateVersionsTable(this);
+  late final $LocalTemplateAssetsTable localTemplateAssets =
+      $LocalTemplateAssetsTable(this);
   late final $SyncOutboxTable syncOutbox = $SyncOutboxTable(this);
   late final $SyncMetaTable syncMeta = $SyncMetaTable(this);
   late final $SyncLogsTable syncLogs = $SyncLogsTable(this);
@@ -15539,6 +17308,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         localInvoices,
         localInvoiceItems,
         localInvoicePayments,
+        localInvoiceTemplates,
+        localTemplateVersions,
+        localTemplateAssets,
         syncOutbox,
         syncMeta,
         syncLogs,
@@ -15588,6 +17360,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
                 limitUpdateKind: UpdateKind.delete),
             result: [
               TableUpdate('local_invoice_payments', kind: UpdateKind.delete),
+            ],
+          ),
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('local_invoice_templates',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('local_template_versions', kind: UpdateKind.delete),
             ],
           ),
         ],
@@ -22503,6 +24282,1048 @@ typedef $$LocalInvoicePaymentsTableProcessedTableManager
         (LocalInvoicePayment, $$LocalInvoicePaymentsTableReferences),
         LocalInvoicePayment,
         PrefetchHooks Function({bool invoiceId})>;
+typedef $$LocalInvoiceTemplatesTableCreateCompanionBuilder
+    = LocalInvoiceTemplatesCompanion Function({
+  required String id,
+  required String businessId,
+  required String name,
+  Value<String?> description,
+  Value<String?> presetKey,
+  Value<String> pageSize,
+  Value<String> orientation,
+  Value<bool> isDefault,
+  Value<String?> activeVersionId,
+  Value<int> activeVersionNumber,
+  required String schemaJson,
+  Value<String?> logoLocalPath,
+  Value<String?> signatureLocalPath,
+  Value<String?> stampLocalPath,
+  Value<int> version,
+  Value<int> localRevision,
+  Value<String> syncStatus,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<int> rowid,
+});
+typedef $$LocalInvoiceTemplatesTableUpdateCompanionBuilder
+    = LocalInvoiceTemplatesCompanion Function({
+  Value<String> id,
+  Value<String> businessId,
+  Value<String> name,
+  Value<String?> description,
+  Value<String?> presetKey,
+  Value<String> pageSize,
+  Value<String> orientation,
+  Value<bool> isDefault,
+  Value<String?> activeVersionId,
+  Value<int> activeVersionNumber,
+  Value<String> schemaJson,
+  Value<String?> logoLocalPath,
+  Value<String?> signatureLocalPath,
+  Value<String?> stampLocalPath,
+  Value<int> version,
+  Value<int> localRevision,
+  Value<String> syncStatus,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<int> rowid,
+});
+
+final class $$LocalInvoiceTemplatesTableReferences extends BaseReferences<
+    _$AppDatabase, $LocalInvoiceTemplatesTable, LocalInvoiceTemplate> {
+  $$LocalInvoiceTemplatesTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$LocalTemplateVersionsTable,
+      List<LocalTemplateVersion>> _localTemplateVersionsRefsTable(
+          _$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.localTemplateVersions,
+          aliasName:
+              'local_invoice_templates__id__local_template_versions__template_id');
+
+  $$LocalTemplateVersionsTableProcessedTableManager
+      get localTemplateVersionsRefs {
+    final manager = $$LocalTemplateVersionsTableTableManager(
+            $_db, $_db.localTemplateVersions)
+        .filter((f) => f.templateId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache =
+        $_typedResult.readTableOrNull(_localTemplateVersionsRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$LocalInvoiceTemplatesTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalInvoiceTemplatesTable> {
+  $$LocalInvoiceTemplatesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get businessId => $composableBuilder(
+      column: $table.businessId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get description => $composableBuilder(
+      column: $table.description, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get presetKey => $composableBuilder(
+      column: $table.presetKey, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get pageSize => $composableBuilder(
+      column: $table.pageSize, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get orientation => $composableBuilder(
+      column: $table.orientation, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isDefault => $composableBuilder(
+      column: $table.isDefault, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get activeVersionId => $composableBuilder(
+      column: $table.activeVersionId,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get activeVersionNumber => $composableBuilder(
+      column: $table.activeVersionNumber,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get schemaJson => $composableBuilder(
+      column: $table.schemaJson, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get logoLocalPath => $composableBuilder(
+      column: $table.logoLocalPath, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get signatureLocalPath => $composableBuilder(
+      column: $table.signatureLocalPath,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get stampLocalPath => $composableBuilder(
+      column: $table.stampLocalPath,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get localRevision => $composableBuilder(
+      column: $table.localRevision, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  Expression<bool> localTemplateVersionsRefs(
+      Expression<bool> Function($$LocalTemplateVersionsTableFilterComposer f)
+          f) {
+    final $$LocalTemplateVersionsTableFilterComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.localTemplateVersions,
+            getReferencedColumn: (t) => t.templateId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$LocalTemplateVersionsTableFilterComposer(
+                  $db: $db,
+                  $table: $db.localTemplateVersions,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
+}
+
+class $$LocalInvoiceTemplatesTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalInvoiceTemplatesTable> {
+  $$LocalInvoiceTemplatesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get businessId => $composableBuilder(
+      column: $table.businessId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get description => $composableBuilder(
+      column: $table.description, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get presetKey => $composableBuilder(
+      column: $table.presetKey, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get pageSize => $composableBuilder(
+      column: $table.pageSize, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get orientation => $composableBuilder(
+      column: $table.orientation, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isDefault => $composableBuilder(
+      column: $table.isDefault, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get activeVersionId => $composableBuilder(
+      column: $table.activeVersionId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get activeVersionNumber => $composableBuilder(
+      column: $table.activeVersionNumber,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get schemaJson => $composableBuilder(
+      column: $table.schemaJson, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get logoLocalPath => $composableBuilder(
+      column: $table.logoLocalPath,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get signatureLocalPath => $composableBuilder(
+      column: $table.signatureLocalPath,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get stampLocalPath => $composableBuilder(
+      column: $table.stampLocalPath,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get localRevision => $composableBuilder(
+      column: $table.localRevision,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalInvoiceTemplatesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalInvoiceTemplatesTable> {
+  $$LocalInvoiceTemplatesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get businessId => $composableBuilder(
+      column: $table.businessId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+      column: $table.description, builder: (column) => column);
+
+  GeneratedColumn<String> get presetKey =>
+      $composableBuilder(column: $table.presetKey, builder: (column) => column);
+
+  GeneratedColumn<String> get pageSize =>
+      $composableBuilder(column: $table.pageSize, builder: (column) => column);
+
+  GeneratedColumn<String> get orientation => $composableBuilder(
+      column: $table.orientation, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDefault =>
+      $composableBuilder(column: $table.isDefault, builder: (column) => column);
+
+  GeneratedColumn<String> get activeVersionId => $composableBuilder(
+      column: $table.activeVersionId, builder: (column) => column);
+
+  GeneratedColumn<int> get activeVersionNumber => $composableBuilder(
+      column: $table.activeVersionNumber, builder: (column) => column);
+
+  GeneratedColumn<String> get schemaJson => $composableBuilder(
+      column: $table.schemaJson, builder: (column) => column);
+
+  GeneratedColumn<String> get logoLocalPath => $composableBuilder(
+      column: $table.logoLocalPath, builder: (column) => column);
+
+  GeneratedColumn<String> get signatureLocalPath => $composableBuilder(
+      column: $table.signatureLocalPath, builder: (column) => column);
+
+  GeneratedColumn<String> get stampLocalPath => $composableBuilder(
+      column: $table.stampLocalPath, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get localRevision => $composableBuilder(
+      column: $table.localRevision, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  Expression<T> localTemplateVersionsRefs<T extends Object>(
+      Expression<T> Function($$LocalTemplateVersionsTableAnnotationComposer a)
+          f) {
+    final $$LocalTemplateVersionsTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.localTemplateVersions,
+            getReferencedColumn: (t) => t.templateId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$LocalTemplateVersionsTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.localTemplateVersions,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
+}
+
+class $$LocalInvoiceTemplatesTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $LocalInvoiceTemplatesTable,
+    LocalInvoiceTemplate,
+    $$LocalInvoiceTemplatesTableFilterComposer,
+    $$LocalInvoiceTemplatesTableOrderingComposer,
+    $$LocalInvoiceTemplatesTableAnnotationComposer,
+    $$LocalInvoiceTemplatesTableCreateCompanionBuilder,
+    $$LocalInvoiceTemplatesTableUpdateCompanionBuilder,
+    (LocalInvoiceTemplate, $$LocalInvoiceTemplatesTableReferences),
+    LocalInvoiceTemplate,
+    PrefetchHooks Function({bool localTemplateVersionsRefs})> {
+  $$LocalInvoiceTemplatesTableTableManager(
+      _$AppDatabase db, $LocalInvoiceTemplatesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalInvoiceTemplatesTableFilterComposer(
+                  $db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalInvoiceTemplatesTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalInvoiceTemplatesTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> businessId = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<String?> description = const Value.absent(),
+            Value<String?> presetKey = const Value.absent(),
+            Value<String> pageSize = const Value.absent(),
+            Value<String> orientation = const Value.absent(),
+            Value<bool> isDefault = const Value.absent(),
+            Value<String?> activeVersionId = const Value.absent(),
+            Value<int> activeVersionNumber = const Value.absent(),
+            Value<String> schemaJson = const Value.absent(),
+            Value<String?> logoLocalPath = const Value.absent(),
+            Value<String?> signatureLocalPath = const Value.absent(),
+            Value<String?> stampLocalPath = const Value.absent(),
+            Value<int> version = const Value.absent(),
+            Value<int> localRevision = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              LocalInvoiceTemplatesCompanion(
+            id: id,
+            businessId: businessId,
+            name: name,
+            description: description,
+            presetKey: presetKey,
+            pageSize: pageSize,
+            orientation: orientation,
+            isDefault: isDefault,
+            activeVersionId: activeVersionId,
+            activeVersionNumber: activeVersionNumber,
+            schemaJson: schemaJson,
+            logoLocalPath: logoLocalPath,
+            signatureLocalPath: signatureLocalPath,
+            stampLocalPath: stampLocalPath,
+            version: version,
+            localRevision: localRevision,
+            syncStatus: syncStatus,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String businessId,
+            required String name,
+            Value<String?> description = const Value.absent(),
+            Value<String?> presetKey = const Value.absent(),
+            Value<String> pageSize = const Value.absent(),
+            Value<String> orientation = const Value.absent(),
+            Value<bool> isDefault = const Value.absent(),
+            Value<String?> activeVersionId = const Value.absent(),
+            Value<int> activeVersionNumber = const Value.absent(),
+            required String schemaJson,
+            Value<String?> logoLocalPath = const Value.absent(),
+            Value<String?> signatureLocalPath = const Value.absent(),
+            Value<String?> stampLocalPath = const Value.absent(),
+            Value<int> version = const Value.absent(),
+            Value<int> localRevision = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              LocalInvoiceTemplatesCompanion.insert(
+            id: id,
+            businessId: businessId,
+            name: name,
+            description: description,
+            presetKey: presetKey,
+            pageSize: pageSize,
+            orientation: orientation,
+            isDefault: isDefault,
+            activeVersionId: activeVersionId,
+            activeVersionNumber: activeVersionNumber,
+            schemaJson: schemaJson,
+            logoLocalPath: logoLocalPath,
+            signatureLocalPath: signatureLocalPath,
+            stampLocalPath: stampLocalPath,
+            version: version,
+            localRevision: localRevision,
+            syncStatus: syncStatus,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$LocalInvoiceTemplatesTable,
+                        LocalInvoiceTemplate>(table),
+                    $$LocalInvoiceTemplatesTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({localTemplateVersionsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (localTemplateVersionsRefs) db.localTemplateVersions
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (localTemplateVersionsRefs)
+                    await $_getPrefetchedDataByColumns<
+                            LocalInvoiceTemplate,
+                            $LocalInvoiceTemplatesTable,
+                            LocalTemplateVersion,
+                            $LocalTemplateVersionsTable>(
+                        currentTable: table,
+                        referencedTable: $$LocalInvoiceTemplatesTableReferences
+                            ._localTemplateVersionsRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$LocalInvoiceTemplatesTableReferences(
+                                    db, table, p0)
+                                .localTemplateVersionsRefs,
+                        currentColumn: 'id',
+                        referencedColumn: 'template_id',
+                        typedResults: items)
+                ];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$LocalInvoiceTemplatesTableProcessedTableManager
+    = ProcessedTableManager<
+        _$AppDatabase,
+        $LocalInvoiceTemplatesTable,
+        LocalInvoiceTemplate,
+        $$LocalInvoiceTemplatesTableFilterComposer,
+        $$LocalInvoiceTemplatesTableOrderingComposer,
+        $$LocalInvoiceTemplatesTableAnnotationComposer,
+        $$LocalInvoiceTemplatesTableCreateCompanionBuilder,
+        $$LocalInvoiceTemplatesTableUpdateCompanionBuilder,
+        (LocalInvoiceTemplate, $$LocalInvoiceTemplatesTableReferences),
+        LocalInvoiceTemplate,
+        PrefetchHooks Function({bool localTemplateVersionsRefs})>;
+typedef $$LocalTemplateVersionsTableCreateCompanionBuilder
+    = LocalTemplateVersionsCompanion Function({
+  required String id,
+  required String businessId,
+  required String templateId,
+  required int versionNumber,
+  required String schemaJson,
+  Value<DateTime> createdAt,
+  Value<int> rowid,
+});
+typedef $$LocalTemplateVersionsTableUpdateCompanionBuilder
+    = LocalTemplateVersionsCompanion Function({
+  Value<String> id,
+  Value<String> businessId,
+  Value<String> templateId,
+  Value<int> versionNumber,
+  Value<String> schemaJson,
+  Value<DateTime> createdAt,
+  Value<int> rowid,
+});
+
+final class $$LocalTemplateVersionsTableReferences extends BaseReferences<
+    _$AppDatabase, $LocalTemplateVersionsTable, LocalTemplateVersion> {
+  $$LocalTemplateVersionsTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $LocalInvoiceTemplatesTable _templateIdTable(_$AppDatabase db) =>
+      db.localInvoiceTemplates.createAlias(
+          'local_template_versions__template_id__local_invoice_templates__id');
+
+  $$LocalInvoiceTemplatesTableProcessedTableManager get templateId {
+    final $_column = $_itemColumn<String>('template_id')!;
+
+    final manager = $$LocalInvoiceTemplatesTableTableManager(
+            $_db, $_db.localInvoiceTemplates)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_templateIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$LocalTemplateVersionsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalTemplateVersionsTable> {
+  $$LocalTemplateVersionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get businessId => $composableBuilder(
+      column: $table.businessId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get versionNumber => $composableBuilder(
+      column: $table.versionNumber, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get schemaJson => $composableBuilder(
+      column: $table.schemaJson, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  $$LocalInvoiceTemplatesTableFilterComposer get templateId {
+    final $$LocalInvoiceTemplatesTableFilterComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.templateId,
+            referencedTable: $db.localInvoiceTemplates,
+            getReferencedColumn: (t) => t.id,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$LocalInvoiceTemplatesTableFilterComposer(
+                  $db: $db,
+                  $table: $db.localInvoiceTemplates,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return composer;
+  }
+}
+
+class $$LocalTemplateVersionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalTemplateVersionsTable> {
+  $$LocalTemplateVersionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get businessId => $composableBuilder(
+      column: $table.businessId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get versionNumber => $composableBuilder(
+      column: $table.versionNumber,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get schemaJson => $composableBuilder(
+      column: $table.schemaJson, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  $$LocalInvoiceTemplatesTableOrderingComposer get templateId {
+    final $$LocalInvoiceTemplatesTableOrderingComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.templateId,
+            referencedTable: $db.localInvoiceTemplates,
+            getReferencedColumn: (t) => t.id,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$LocalInvoiceTemplatesTableOrderingComposer(
+                  $db: $db,
+                  $table: $db.localInvoiceTemplates,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return composer;
+  }
+}
+
+class $$LocalTemplateVersionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalTemplateVersionsTable> {
+  $$LocalTemplateVersionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get businessId => $composableBuilder(
+      column: $table.businessId, builder: (column) => column);
+
+  GeneratedColumn<int> get versionNumber => $composableBuilder(
+      column: $table.versionNumber, builder: (column) => column);
+
+  GeneratedColumn<String> get schemaJson => $composableBuilder(
+      column: $table.schemaJson, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$LocalInvoiceTemplatesTableAnnotationComposer get templateId {
+    final $$LocalInvoiceTemplatesTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.templateId,
+            referencedTable: $db.localInvoiceTemplates,
+            getReferencedColumn: (t) => t.id,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$LocalInvoiceTemplatesTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.localInvoiceTemplates,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return composer;
+  }
+}
+
+class $$LocalTemplateVersionsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $LocalTemplateVersionsTable,
+    LocalTemplateVersion,
+    $$LocalTemplateVersionsTableFilterComposer,
+    $$LocalTemplateVersionsTableOrderingComposer,
+    $$LocalTemplateVersionsTableAnnotationComposer,
+    $$LocalTemplateVersionsTableCreateCompanionBuilder,
+    $$LocalTemplateVersionsTableUpdateCompanionBuilder,
+    (LocalTemplateVersion, $$LocalTemplateVersionsTableReferences),
+    LocalTemplateVersion,
+    PrefetchHooks Function({bool templateId})> {
+  $$LocalTemplateVersionsTableTableManager(
+      _$AppDatabase db, $LocalTemplateVersionsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalTemplateVersionsTableFilterComposer(
+                  $db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalTemplateVersionsTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalTemplateVersionsTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> businessId = const Value.absent(),
+            Value<String> templateId = const Value.absent(),
+            Value<int> versionNumber = const Value.absent(),
+            Value<String> schemaJson = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              LocalTemplateVersionsCompanion(
+            id: id,
+            businessId: businessId,
+            templateId: templateId,
+            versionNumber: versionNumber,
+            schemaJson: schemaJson,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String businessId,
+            required String templateId,
+            required int versionNumber,
+            required String schemaJson,
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              LocalTemplateVersionsCompanion.insert(
+            id: id,
+            businessId: businessId,
+            templateId: templateId,
+            versionNumber: versionNumber,
+            schemaJson: schemaJson,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$LocalTemplateVersionsTable,
+                        LocalTemplateVersion>(table),
+                    $$LocalTemplateVersionsTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({templateId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (templateId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.templateId,
+                    referencedTable: $$LocalTemplateVersionsTableReferences
+                        ._templateIdTable(db),
+                    referencedColumn: $$LocalTemplateVersionsTableReferences
+                        ._templateIdTable(db)
+                        .id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$LocalTemplateVersionsTableProcessedTableManager
+    = ProcessedTableManager<
+        _$AppDatabase,
+        $LocalTemplateVersionsTable,
+        LocalTemplateVersion,
+        $$LocalTemplateVersionsTableFilterComposer,
+        $$LocalTemplateVersionsTableOrderingComposer,
+        $$LocalTemplateVersionsTableAnnotationComposer,
+        $$LocalTemplateVersionsTableCreateCompanionBuilder,
+        $$LocalTemplateVersionsTableUpdateCompanionBuilder,
+        (LocalTemplateVersion, $$LocalTemplateVersionsTableReferences),
+        LocalTemplateVersion,
+        PrefetchHooks Function({bool templateId})>;
+typedef $$LocalTemplateAssetsTableCreateCompanionBuilder
+    = LocalTemplateAssetsCompanion Function({
+  required String id,
+  required String businessId,
+  Value<String?> templateId,
+  required String assetType,
+  required String localFilePath,
+  Value<String?> remoteUrl,
+  Value<String> syncStatus,
+  Value<DateTime> createdAt,
+  Value<int> rowid,
+});
+typedef $$LocalTemplateAssetsTableUpdateCompanionBuilder
+    = LocalTemplateAssetsCompanion Function({
+  Value<String> id,
+  Value<String> businessId,
+  Value<String?> templateId,
+  Value<String> assetType,
+  Value<String> localFilePath,
+  Value<String?> remoteUrl,
+  Value<String> syncStatus,
+  Value<DateTime> createdAt,
+  Value<int> rowid,
+});
+
+class $$LocalTemplateAssetsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalTemplateAssetsTable> {
+  $$LocalTemplateAssetsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get businessId => $composableBuilder(
+      column: $table.businessId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get templateId => $composableBuilder(
+      column: $table.templateId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get assetType => $composableBuilder(
+      column: $table.assetType, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get localFilePath => $composableBuilder(
+      column: $table.localFilePath, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get remoteUrl => $composableBuilder(
+      column: $table.remoteUrl, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalTemplateAssetsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalTemplateAssetsTable> {
+  $$LocalTemplateAssetsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get businessId => $composableBuilder(
+      column: $table.businessId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get templateId => $composableBuilder(
+      column: $table.templateId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get assetType => $composableBuilder(
+      column: $table.assetType, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get localFilePath => $composableBuilder(
+      column: $table.localFilePath,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get remoteUrl => $composableBuilder(
+      column: $table.remoteUrl, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalTemplateAssetsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalTemplateAssetsTable> {
+  $$LocalTemplateAssetsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get businessId => $composableBuilder(
+      column: $table.businessId, builder: (column) => column);
+
+  GeneratedColumn<String> get templateId => $composableBuilder(
+      column: $table.templateId, builder: (column) => column);
+
+  GeneratedColumn<String> get assetType =>
+      $composableBuilder(column: $table.assetType, builder: (column) => column);
+
+  GeneratedColumn<String> get localFilePath => $composableBuilder(
+      column: $table.localFilePath, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteUrl =>
+      $composableBuilder(column: $table.remoteUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$LocalTemplateAssetsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $LocalTemplateAssetsTable,
+    LocalTemplateAsset,
+    $$LocalTemplateAssetsTableFilterComposer,
+    $$LocalTemplateAssetsTableOrderingComposer,
+    $$LocalTemplateAssetsTableAnnotationComposer,
+    $$LocalTemplateAssetsTableCreateCompanionBuilder,
+    $$LocalTemplateAssetsTableUpdateCompanionBuilder,
+    (
+      LocalTemplateAsset,
+      BaseReferences<_$AppDatabase, $LocalTemplateAssetsTable,
+          LocalTemplateAsset>
+    ),
+    LocalTemplateAsset,
+    PrefetchHooks Function()> {
+  $$LocalTemplateAssetsTableTableManager(
+      _$AppDatabase db, $LocalTemplateAssetsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalTemplateAssetsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalTemplateAssetsTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalTemplateAssetsTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> businessId = const Value.absent(),
+            Value<String?> templateId = const Value.absent(),
+            Value<String> assetType = const Value.absent(),
+            Value<String> localFilePath = const Value.absent(),
+            Value<String?> remoteUrl = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              LocalTemplateAssetsCompanion(
+            id: id,
+            businessId: businessId,
+            templateId: templateId,
+            assetType: assetType,
+            localFilePath: localFilePath,
+            remoteUrl: remoteUrl,
+            syncStatus: syncStatus,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String businessId,
+            Value<String?> templateId = const Value.absent(),
+            required String assetType,
+            required String localFilePath,
+            Value<String?> remoteUrl = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              LocalTemplateAssetsCompanion.insert(
+            id: id,
+            businessId: businessId,
+            templateId: templateId,
+            assetType: assetType,
+            localFilePath: localFilePath,
+            remoteUrl: remoteUrl,
+            syncStatus: syncStatus,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$LocalTemplateAssetsTable, LocalTemplateAsset>(
+                        table),
+                    BaseReferences<_$AppDatabase, $LocalTemplateAssetsTable,
+                        LocalTemplateAsset>(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$LocalTemplateAssetsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $LocalTemplateAssetsTable,
+    LocalTemplateAsset,
+    $$LocalTemplateAssetsTableFilterComposer,
+    $$LocalTemplateAssetsTableOrderingComposer,
+    $$LocalTemplateAssetsTableAnnotationComposer,
+    $$LocalTemplateAssetsTableCreateCompanionBuilder,
+    $$LocalTemplateAssetsTableUpdateCompanionBuilder,
+    (
+      LocalTemplateAsset,
+      BaseReferences<_$AppDatabase, $LocalTemplateAssetsTable,
+          LocalTemplateAsset>
+    ),
+    LocalTemplateAsset,
+    PrefetchHooks Function()>;
 typedef $$SyncOutboxTableCreateCompanionBuilder = SyncOutboxCompanion Function({
   required String operationId,
   required String businessId,
@@ -23675,6 +26496,12 @@ class $AppDatabaseManager {
       $$LocalInvoiceItemsTableTableManager(_db, _db.localInvoiceItems);
   $$LocalInvoicePaymentsTableTableManager get localInvoicePayments =>
       $$LocalInvoicePaymentsTableTableManager(_db, _db.localInvoicePayments);
+  $$LocalInvoiceTemplatesTableTableManager get localInvoiceTemplates =>
+      $$LocalInvoiceTemplatesTableTableManager(_db, _db.localInvoiceTemplates);
+  $$LocalTemplateVersionsTableTableManager get localTemplateVersions =>
+      $$LocalTemplateVersionsTableTableManager(_db, _db.localTemplateVersions);
+  $$LocalTemplateAssetsTableTableManager get localTemplateAssets =>
+      $$LocalTemplateAssetsTableTableManager(_db, _db.localTemplateAssets);
   $$SyncOutboxTableTableManager get syncOutbox =>
       $$SyncOutboxTableTableManager(_db, _db.syncOutbox);
   $$SyncMetaTableTableManager get syncMeta =>

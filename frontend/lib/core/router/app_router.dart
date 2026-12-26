@@ -26,6 +26,7 @@ import '../../features/products/presentation/product_detail_screen.dart';
 import '../../features/products/presentation/product_form_screen.dart';
 import '../../features/products/presentation/products_screen.dart';
 import '../../features/synchronization/presentation/sync_status_screen.dart';
+import '../../features/templates/presentation/templates_gallery_screen.dart';
 import '../l10n/language_selector_screen.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_shell.dart';
@@ -283,13 +284,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/templates',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, __) => const ModuleDetailPage(
-          title: 'Invoice Template Builder',
-          subtitle:
-              '3-panel visual invoice designer supporting A4, A5, and thermal receipts with custom logos, stamps, signatures, and UPI QR.',
-          icon: Icons.design_services_outlined,
-          phaseLabel: 'PHASE 5 MODULE',
-        ),
+        builder: (_, __) => const TemplatesGalleryScreen(),
       ),
       GoRoute(
         path: '/team',

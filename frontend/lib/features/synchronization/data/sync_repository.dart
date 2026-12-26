@@ -417,6 +417,13 @@ class SyncRepository {
           syncStatus: Value('SYNCED'),
         ),
       );
+    } else if (entityType == 'template') {
+      await (_db.update(_db.localInvoiceTemplates)..where((t) => t.id.equals(entityId))).write(
+        LocalInvoiceTemplatesCompanion(
+          syncStatus: const Value('SYNCED'),
+          version: version != null ? Value(version) : const Value.absent(),
+        ),
+      );
     }
   }
 
@@ -427,6 +434,9 @@ class SyncRepository {
     } else if (entityType == 'product') {
       await (_db.update(_db.localProducts)..where((t) => t.id.equals(entityId)))
           .write(const LocalProductsCompanion(syncStatus: Value('CONFLICT')));
+    } else if (entityType == 'template') {
+      await (_db.update(_db.localInvoiceTemplates)..where((t) => t.id.equals(entityId)))
+          .write(const LocalInvoiceTemplatesCompanion(syncStatus: Value('CONFLICT')));
     } else if (entityType == 'invoice') {
       await (_db.update(_db.localInvoices)..where((t) => t.id.equals(entityId)))
           .write(const LocalInvoicesCompanion(syncStatus: Value('CONFLICT')));
@@ -767,6 +777,50 @@ class SyncRepository {
       count++;
     }
 
+    final versionsById = <String, Map<String, dynamic>>{};
+    for (final raw in (data['templateVersions'] as List<dynamic>? ?? const [])) {
+      final v = raw as Map<String, dynamic>;
+      versionsById[v['id'] as String] = v;
+    }
+
+    for (final raw in (data['invoiceTemplates'] as List<dynamic>? ?? const [])) {
+      final r = raw as Map<String, dynamic>;
+      final tid = r['id'] as String;
+      final existing = await (_db.select(_db.localInvoiceTemplates)
+            ..where((t) => t.id.equals(tid)))
+          .getSingleOrNull();
+      if (existing != null &&
+          existing.syncStatus != 'SYNCED' &&
+          !(overwriteConflicts && existing.syncStatus == 'CONFLICT')) {
+        continue;
+      }
+      final verRow = versionsById[r['active_version_id'] as String? ?? ''];
+      final rawSchema = verRow?['schema_json'] ?? r['config'];
+      final schemaStr = rawSchema is String
+          ? rawSchema
+          : (rawSchema != null ? jsonEncode(rawSchema) : existing?.schemaJson ?? '{}');
+      await _db.into(_db.localInvoiceTemplates).insertOnConflictUpdate(
+            LocalInvoiceTemplatesCompanion.insert(
+              id: tid,
+              businessId: businessId,
+              name: (r['name'] as String?) ?? 'Template',
+              description: Value(r['description'] as String?),
+              presetKey: Value(r['preset_key'] as String?),
+              pageSize: Value((r['page_size'] as String?) ?? 'A4'),
+              orientation: Value((r['orientation'] as String?) ?? 'PORTRAIT'),
+              isDefault: Value((r['is_default'] as int? ?? 0) == 1 || r['isDefault'] == true),
+              activeVersionId: Value(r['active_version_id'] as String?),
+              activeVersionNumber: Value((verRow?['version_number'] as num?)?.toInt() ?? 1),
+              schemaJson: schemaStr,
+              version: Value((r['version'] as num?)?.toInt() ?? 1),
+              syncStatus: const Value('SYNCED'),
+              deletedAt: Value(
+                  r['deleted_at'] != null ? DateTime.tryParse('${r['deleted_at']}') : null),
+            ),
+          );
+      count++;
+    }
+
     return count;
   }
 
@@ -814,6 +868,12 @@ class SyncRepository {
         await _applyPulledDelta(
           conflictItem.businessId,
           {'invoices': [serverSnapshot]},
+          overwriteConflicts: true,
+        );
+      } else if (conflictItem.entityType == 'template') {
+        await _applyPulledDelta(
+          conflictItem.businessId,
+          {'invoiceTemplates': [serverSnapshot]},
           overwriteConflicts: true,
         );
       }

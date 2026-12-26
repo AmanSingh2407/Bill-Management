@@ -444,6 +444,58 @@ class DeviceInformation extends Table {
   Set<Column> get primaryKey => {deviceUuid};
 }
 
+class LocalInvoiceTemplates extends Table {
+  TextColumn get id => text()();
+  TextColumn get businessId => text()();
+  TextColumn get name => text()();
+  TextColumn get description => text().nullable()();
+  TextColumn get presetKey => text().nullable()();
+  TextColumn get pageSize => text().withDefault(const Constant('A4'))();
+  TextColumn get orientation => text().withDefault(const Constant('PORTRAIT'))();
+  BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
+  TextColumn get activeVersionId => text().nullable()();
+  IntColumn get activeVersionNumber => integer().withDefault(const Constant(1))();
+  TextColumn get schemaJson => text()();
+  TextColumn get logoLocalPath => text().nullable()();
+  TextColumn get signatureLocalPath => text().nullable()();
+  TextColumn get stampLocalPath => text().nullable()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  IntColumn get localRevision => integer().withDefault(const Constant(1))();
+  TextColumn get syncStatus => text().withDefault(const Constant('PENDING'))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class LocalTemplateVersions extends Table {
+  TextColumn get id => text()();
+  TextColumn get businessId => text()();
+  TextColumn get templateId => text().references(LocalInvoiceTemplates, #id, onDelete: KeyAction.cascade)();
+  IntColumn get versionNumber => integer()();
+  TextColumn get schemaJson => text()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class LocalTemplateAssets extends Table {
+  TextColumn get id => text()();
+  TextColumn get businessId => text()();
+  TextColumn get templateId => text().nullable()();
+  TextColumn get assetType => text()(); // LOGO, SIGNATURE, STAMP
+  TextColumn get localFilePath => text()();
+  TextColumn get remoteUrl => text().nullable()();
+  TextColumn get syncStatus => text().withDefault(const Constant('PENDING'))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(tables: [
   LocalUsers,
   LocalBusinesses,
@@ -459,6 +511,9 @@ class DeviceInformation extends Table {
   LocalInvoices,
   LocalInvoiceItems,
   LocalInvoicePayments,
+  LocalInvoiceTemplates,
+  LocalTemplateVersions,
+  LocalTemplateAssets,
   SyncOutbox,
   SyncMeta,
   SyncLogs,
@@ -469,7 +524,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -518,6 +573,14 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(localInvoiceItems, localInvoiceItems.discountType);
             await m.addColumn(localInvoiceItems, localInvoiceItems.discountValue);
             await m.addColumn(localInvoiceItems, localInvoiceItems.isExempt);
+          }
+          if (from < 4) {
+            await m.createTable(localInvoiceTemplates);
+            await m.createTable(localTemplateVersions);
+            await m.createTable(localTemplateAssets);
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_local_tpl_biz ON local_invoice_templates (business_id, is_default)',
+            );
           }
         },
       );

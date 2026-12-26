@@ -15,8 +15,11 @@ import '../../gst/domain/gst_engine.dart';
 import '../../products/domain/product_models.dart';
 import '../../products/presentation/product_form_screen.dart';
 import '../../products/presentation/products_screen.dart';
+import '../../templates/data/template_repository.dart';
+import '../../templates/presentation/templates_gallery_screen.dart';
 import '../data/invoice_repository.dart';
 import '../domain/invoice_models.dart';
+import '../domain/invoice_template_config.dart';
 import 'invoice_detail_screen.dart';
 import 'invoice_pdf_viewer_screen.dart';
 import 'invoice_preview_screen.dart';
@@ -55,6 +58,7 @@ class _InvoicePrepScreenState extends ConsumerState<InvoicePrepScreen> {
   DateTime? _validityDate;
   List<InvoiceItemDraft> _items = [];
   InvoiceDraftModel? _existingDraft;
+  InvoiceTemplateConfig? _selectedTemplate;
   bool _loading = false;
   bool _saving = false;
 
@@ -66,6 +70,11 @@ class _InvoicePrepScreenState extends ConsumerState<InvoicePrepScreen> {
     _placeOfSupplyState = biz?.stateCode;
     if (widget.existingInvoiceId != null) {
       Future.microtask(_loadExisting);
+    } else if (biz != null) {
+      Future.microtask(() async {
+        final def = await ref.read(templateRepositoryProvider).getDefaultTemplate(biz.id);
+        if (mounted) setState(() => _selectedTemplate = def);
+      });
     }
   }
 
@@ -91,6 +100,9 @@ class _InvoicePrepScreenState extends ConsumerState<InvoicePrepScreen> {
         _existingDraft = draft;
         _invoiceType = draft.invoiceType;
         _customer = cust;
+        _selectedTemplate = draft.templateSnapshot != null
+            ? InvoiceTemplateConfig.fromJson(draft.templateSnapshot)
+            : null;
         _placeOfSupplyState = draft.placeOfSupplyState;
         _isInterState = draft.isInterState;
         _isReverseCharge = draft.isReverseCharge;
@@ -395,6 +407,7 @@ class _InvoicePrepScreenState extends ConsumerState<InvoicePrepScreen> {
             validityDate: _validityDate,
             notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
             terms: _termsCtrl.text.trim().isEmpty ? null : _termsCtrl.text.trim(),
+            templateConfig: _selectedTemplate,
           );
       await ref.read(invoicesControllerProvider.notifier).load(syncRemote: false);
       if (!mounted) return saved;
@@ -594,6 +607,49 @@ class _InvoicePrepScreenState extends ConsumerState<InvoicePrepScreen> {
                                   : (v) => setState(() => _isTaxInclusive = v),
                             ),
                           ],
+                        ),
+                        const SizedBox(height: 10),
+                        InkWell(
+                          onTap: isLocked
+                              ? null
+                              : () async {
+                                  final chosen = await Navigator.push<InvoiceTemplateConfig?>(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => const TemplatesGalleryScreen(selectionMode: true),
+                                    ),
+                                  );
+                                  if (chosen != null && mounted) {
+                                    setState(() => _selectedTemplate = chosen);
+                                  }
+                                },
+                          borderRadius: BorderRadius.circular(10),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF8FAFC),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: AppColors.borderSlate),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.design_services_outlined,
+                                    size: 18, color: AppColors.primaryNavy),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'Template: ${_selectedTemplate?.name ?? 'Default Design'}',
+                                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                                  ),
+                                ),
+                                const Text('Change',
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.secondaryBlue)),
+                              ],
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 12),
                         InkWell(

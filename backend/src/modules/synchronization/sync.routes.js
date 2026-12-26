@@ -18,6 +18,7 @@ const pushSchema = z.object({
         'business_settings',
         'invoice',
         'payment',
+        'template',
       ]),
       action: z.enum(['CREATE', 'UPDATE', 'DELETE']),
       entityId: z.string().uuid(),
