@@ -20,7 +20,12 @@ A production-oriented, offline-first, multi-business billing & GST invoicing pla
   - **Categories & Units**: Business-specific categories and custom measurement units alongside system units (`PCS`, `KG`, `GM`, `LTR`, `ML`, `MTR`, `BOX`, `PACKET`, `DOZEN`, `SET`, `DAY`, `CUSTOM`).
   - **Barcode Scanner & Label Generator**: `mobile_scanner` supporting EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39, ITF, and QR Code with debouncing, torch, manual entry, local-first lookup (`SQLite -> API -> Create Product`), Code 128 / valid EAN-13 / QR generation, and thermal/A4 PDF label printing.
   - **Offline-First Drift SQLite & Cloud Sync**: Local SQLite persistence (`LocalCustomers`, `LocalProducts`, `LocalProductBarcodes`, `LocalCategories`, `LocalUnits`, `SyncOutbox`), idempotent `/api/v1/sync/push`, delta `/api/v1/sync/pull`, exponential backoff retries, and conflict resolution UI.
-- **Phase 3 & 4 (Next)**: Local invoice engine, unified GST calculation engine, step-based invoice creation, and snapshot-consistent PDF generation.
+- **Phase 3 (Completed)**:
+  - **Expanded SQLite / Drift Schema v2**: Non-destructive `schemaVersion = 2` migration adding `LocalUsers`, `LocalBusinesses`, `LocalBusinessMembers`, `LocalBusinessSettings`, `LocalCustomerAddresses`, `LocalInvoices`, `LocalInvoiceItems`, `LocalInvoicePayments`, `SyncLogs`, `SyncConflicts`, `DeviceInformation`, foreign keys, composite indexes, and `PRAGMA integrity_check`.
+  - **Offline Multi-Business & Connectivity Engine**: Centralized `ConnectivityService` (`online`, `offline`, `serverUnavailable`, `syncing`, `syncError`) combining `connectivity_plus` and `/sync/health` / `/sync/heartbeat` reachability checks, plus full offline switching across cached businesses.
+  - **Dependency-Ordered Sync Engine & Conflict Resolution**: Batched outbox push (`business_settings` → `category` → `unit` → `customer` → `product` → `invoice` → `payment`), exponential backoff, `/sync/pull`, `/sync/changes`, `/sync/retry`, `/sync/conflicts`, `/sync/heartbeat`, and side-by-side field-level conflict review UI.
+  - **Offline Invoice Preparation & Local Payments**: Create/edit/preview local invoice drafts offline with frozen customer & line-item snapshots, barcode scan quantity increments, manual quick-add items, server-reserved / collision-free provisional numbering, offline dashboard KPIs, and manual/local payment recording (`LOCALLY_RECORDED` vs `SERVER_RECORDED` vs `GATEWAY_VERIFIED`).
+- **Phase 4 (Next)**: Unified production GST engine, finalization immutability workflows, Credit/Debit Notes, and snapshot-consistent PDF generation.
 
 ## Setup & Verification
 

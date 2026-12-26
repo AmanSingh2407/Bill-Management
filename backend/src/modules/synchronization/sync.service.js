@@ -2,9 +2,39 @@ const { v4: uuidv4 } = require('uuid');
 const db = require('../../config/db');
 const customersService = require('../customers/customers.service');
 const productsService = require('../products/products.service');
-const { ConflictError, NotFoundError } = require('../../shared/errors');
+const invoicesService = require('../invoices/invoices.service');
+const { ConflictError, ForbiddenError, NotFoundError } = require('../../shared/errors');
+const { PERMISSIONS } = require('../../shared/permissions');
 
-async function recordSyncLog(businessId, userId, deviceId, op, status, conflictPayload = null, errorMessage = null) {
+const ENTITY_WRITE_PERMISSION = Object.freeze({
+  customer: PERMISSIONS.CUSTOMERS_WRITE,
+  product: PERMISSIONS.PRODUCTS_WRITE,
+  category: PERMISSIONS.PRODUCTS_WRITE,
+  unit: PERMISSIONS.PRODUCTS_WRITE,
+  business_settings: PERMISSIONS.SETTINGS_WRITE,
+  invoice: PERMISSIONS.INVOICES_CREATE,
+  payment: PERMISSIONS.PAYMENTS_WRITE,
+});
+
+async function recordSyncLog(
+  businessId,
+  userId,
+  deviceId,
+  op,
+  status,
+  conflictPayload = null,
+  errorMessage = null,
+  isExisting = false
+) {
+  const conflictJson = conflictPayload ? JSON.stringify(conflictPayload) : null;
+  const truncatedErr = errorMessage ? errorMessage.slice(0, 500) : null;
+  if (isExisting) {
+    await db.query(
+      'UPDATE sync_logs SET status = ?, conflict_payload_json = ?, error_message = ? WHERE business_id = ? AND operation_id = ?',
+      [status, conflictJson, truncatedErr, businessId, op.operationId]
+    );
+    return;
+  }
   await db.query(
     `INSERT IGNORE INTO sync_logs
      (id, business_id, device_id, user_id, operation_id, entity_type, entity_id, action, status, conflict_payload_json, error_message)
@@ -19,8 +49,8 @@ async function recordSyncLog(businessId, userId, deviceId, op, status, conflictP
       op.entityId,
       op.action,
       status,
-      conflictPayload ? JSON.stringify(conflictPayload) : null,
-      errorMessage ? errorMessage.slice(0, 500) : null,
+      conflictJson,
+      truncatedErr,
     ]
   );
 }
@@ -90,7 +120,45 @@ async function applyUnitOp(businessId, op) {
   return null;
 }
 
-async function pushOperations(businessId, userId, { deviceId = null, operations = [] }, ipAddress = null) {
+async function applyBusinessSettingsOp(businessId, op) {
+  const p = op.payload || {};
+  const existing = await db.query(
+    'SELECT * FROM business_settings WHERE business_id = ? LIMIT 1',
+    [businessId]
+  );
+  if (!existing[0]) throw new NotFoundError('Business settings not found');
+  await db.query(
+    `UPDATE business_settings SET
+       invoice_prefix = COALESCE(?, invoice_prefix),
+       default_terms = COALESCE(?, default_terms),
+       default_notes = COALESCE(?, default_notes),
+       bank_name = COALESCE(?, bank_name),
+       bank_account_number = COALESCE(?, bank_account_number),
+       bank_ifsc = COALESCE(?, bank_ifsc),
+       upi_id = COALESCE(?, upi_id)
+     WHERE business_id = ?`,
+    [
+      p.invoicePrefix ?? null,
+      p.defaultTerms ?? null,
+      p.defaultNotes ?? null,
+      p.bankName ?? null,
+      p.bankAccountNumber ?? null,
+      p.bankIfsc ?? null,
+      p.upiId ?? null,
+      businessId,
+    ]
+  );
+  const updated = await db.query('SELECT * FROM business_settings WHERE business_id = ? LIMIT 1', [businessId]);
+  return updated[0];
+}
+
+async function pushOperations(
+  businessId,
+  userId,
+  { deviceId = null, operations = [] },
+  ipAddress = null,
+  permissions = null
+) {
   const results = [];
 
   for (const op of operations) {
@@ -104,6 +172,11 @@ async function pushOperations(businessId, userId, { deviceId = null, operations 
     }
 
     try {
+      const requiredPerm = ENTITY_WRITE_PERMISSION[op.entityType];
+      if (Array.isArray(permissions) && requiredPerm && !permissions.includes(requiredPerm)) {
+        throw new ForbiddenError(`Missing permission "${requiredPerm}" for ${op.entityType} sync`);
+      }
+
       let entity = null;
       if (op.entityType === 'customer') {
         if (op.action === 'CREATE') {
@@ -147,18 +220,59 @@ async function pushOperations(businessId, userId, { deviceId = null, operations 
         entity = await applyCategoryOp(businessId, op);
       } else if (op.entityType === 'unit') {
         entity = await applyUnitOp(businessId, op);
+      } else if (op.entityType === 'business_settings') {
+        entity = await applyBusinessSettingsOp(businessId, op);
+      } else if (op.entityType === 'invoice') {
+        if (op.action === 'CREATE' || op.action === 'UPDATE') {
+          entity = await invoicesService.upsertDraftInvoice(
+            businessId,
+            userId,
+            {
+              ...op.payload,
+              id: op.entityId,
+              deviceId: deviceId || op.payload?.deviceId || null,
+              baseVersion: op.baseVersion,
+            },
+            ipAddress
+          );
+        } else if (op.action === 'DELETE') {
+          entity = await invoicesService.deleteDraftInvoice(businessId, op.entityId, userId, ipAddress);
+        }
+      } else if (op.entityType === 'payment') {
+        if (op.action === 'CREATE') {
+          entity = await invoicesService.recordPayment(
+            businessId,
+            userId,
+            {
+              ...op.payload,
+              id: op.entityId,
+              idempotencyKey: op.payload?.idempotencyKey || op.operationId,
+              paymentSource: op.payload?.paymentSource || 'LOCAL_RECORDED',
+            },
+            ipAddress
+          );
+        }
       }
 
-      await recordSyncLog(businessId, userId, deviceId, op, 'APPLIED');
+      await recordSyncLog(businessId, userId, deviceId, op, 'APPLIED', null, null, existingLog.length > 0);
       results.push({ operationId: op.operationId, status: 'APPLIED', entity });
     } catch (err) {
-      if (err instanceof ConflictError && err.code === 'VERSION_CONFLICT') {
+      if (err instanceof ConflictError && (err.code === 'VERSION_CONFLICT' || err.code === 'INVOICE_IMMUTABLE')) {
         const conflictPayload = {
           clientPayload: op.payload,
           serverSnapshot: err.details?.serverSnapshot || null,
           baseVersion: op.baseVersion,
         };
-        await recordSyncLog(businessId, userId, deviceId, op, 'CONFLICT', conflictPayload, err.message);
+        await recordSyncLog(
+          businessId,
+          userId,
+          deviceId,
+          op,
+          'CONFLICT',
+          conflictPayload,
+          err.message,
+          existingLog.length > 0
+        );
         results.push({
           operationId: op.operationId,
           status: 'CONFLICT',
@@ -166,7 +280,16 @@ async function pushOperations(businessId, userId, { deviceId = null, operations 
           conflict: conflictPayload,
         });
       } else {
-        await recordSyncLog(businessId, userId, deviceId, op, 'FAILED', null, err.message);
+        await recordSyncLog(
+          businessId,
+          userId,
+          deviceId,
+          op,
+          'FAILED',
+          null,
+          err.message,
+          existingLog.length > 0
+        );
         results.push({
           operationId: op.operationId,
           status: 'FAILED',
@@ -183,43 +306,83 @@ async function pushOperations(businessId, userId, { deviceId = null, operations 
   };
 }
 
-async function pullChanges(businessId, since = null) {
+async function pullChanges(businessId, since = null, limit = 500) {
   const sinceDate = since ? new Date(since) : new Date(0);
   const validSince = Number.isNaN(sinceDate.getTime()) ? new Date(0) : sinceDate;
+  const maxRows = Math.min(Math.max(Number(limit) || 500, 1), 1000);
 
-  const [customers, addresses, products, barcodes, categories, units, taxRates] = await Promise.all([
+  const [
+    customers,
+    addresses,
+    products,
+    barcodes,
+    categories,
+    units,
+    taxRates,
+    businessSettings,
+    invoices,
+    invoicePayments,
+  ] = await Promise.all([
     db.query(
-      'SELECT * FROM customers WHERE business_id = ? AND updated_at > ? ORDER BY updated_at ASC',
-      [businessId, validSince]
+      'SELECT * FROM customers WHERE business_id = ? AND updated_at > ? ORDER BY updated_at ASC LIMIT ?',
+      [businessId, validSince, maxRows]
     ),
     db.query(
-      'SELECT * FROM customer_addresses WHERE business_id = ? AND updated_at > ?',
-      [businessId, validSince]
+      'SELECT * FROM customer_addresses WHERE business_id = ? AND updated_at > ? LIMIT ?',
+      [businessId, validSince, maxRows]
     ),
     db.query(
-      'SELECT * FROM products WHERE business_id = ? AND updated_at > ? ORDER BY updated_at ASC',
-      [businessId, validSince]
+      'SELECT * FROM products WHERE business_id = ? AND updated_at > ? ORDER BY updated_at ASC LIMIT ?',
+      [businessId, validSince, maxRows]
     ),
     db.query(
-      'SELECT * FROM product_barcodes WHERE business_id = ? AND updated_at > ?',
-      [businessId, validSince]
+      'SELECT * FROM product_barcodes WHERE business_id = ? AND updated_at > ? LIMIT ?',
+      [businessId, validSince, maxRows]
     ),
     db.query(
-      'SELECT * FROM product_categories WHERE business_id = ? AND updated_at > ?',
-      [businessId, validSince]
+      'SELECT * FROM product_categories WHERE business_id = ? AND updated_at > ? LIMIT ?',
+      [businessId, validSince, maxRows]
     ),
     db.query(
-      'SELECT * FROM units WHERE (business_id IS NULL OR business_id = ?) AND updated_at > ?',
-      [businessId, validSince]
+      'SELECT * FROM units WHERE (business_id IS NULL OR business_id = ?) AND updated_at > ? LIMIT ?',
+      [businessId, validSince, maxRows]
     ),
     db.query(
       'SELECT * FROM tax_rates WHERE (business_id IS NULL OR business_id = ?) AND is_active = 1',
       [businessId]
     ),
+    db.query(
+      'SELECT * FROM business_settings WHERE business_id = ? AND updated_at > ? LIMIT 1',
+      [businessId, validSince]
+    ),
+    db.query(
+      'SELECT * FROM invoices WHERE business_id = ? AND updated_at > ? ORDER BY updated_at ASC LIMIT ?',
+      [businessId, validSince, maxRows]
+    ),
+    db.query(
+      'SELECT * FROM invoice_payments WHERE business_id = ? AND updated_at > ? ORDER BY updated_at ASC LIMIT ?',
+      [businessId, validSince, maxRows]
+    ),
   ]);
 
+  let invoiceItems = [];
+  if (invoices.length > 0) {
+    const invIds = invoices.map((i) => i.id);
+    const placeholders = invIds.map(() => '?').join(',');
+    invoiceItems = await db.query(
+      `SELECT * FROM invoice_items WHERE business_id = ? AND invoice_id IN (${placeholders}) ORDER BY line_order ASC`,
+      [businessId, ...invIds]
+    );
+  }
+
+  const serverTime = new Date().toISOString();
   return {
-    serverTime: new Date().toISOString(),
+    serverTime,
+    cursor: serverTime,
+    hasMore:
+      customers.length >= maxRows ||
+      products.length >= maxRows ||
+      invoices.length >= maxRows,
     customers,
     customerAddresses: addresses,
     products,
@@ -227,28 +390,80 @@ async function pullChanges(businessId, since = null) {
     categories,
     units,
     taxRates,
+    businessSettings,
+    invoices,
+    invoiceItems,
+    invoicePayments,
   };
 }
 
-async function getSyncStatus(businessId) {
-  const [latest] = await db.query(
-    "SELECT MAX(created_at) AS last_sync_at FROM sync_logs WHERE business_id = ? AND status = 'APPLIED'",
+async function getConflicts(businessId) {
+  const rows = await db.query(
+    "SELECT * FROM sync_logs WHERE business_id = ? AND status = 'CONFLICT' ORDER BY created_at DESC LIMIT 100",
     [businessId]
   );
-  const conflicts = await db.query(
-    "SELECT * FROM sync_logs WHERE business_id = ? AND status = 'CONFLICT' ORDER BY created_at DESC LIMIT 50",
+  return rows.map((r) => ({
+    id: r.id,
+    operationId: r.operation_id,
+    entityType: r.entity_type,
+    entityId: r.entity_id,
+    action: r.action,
+    errorMessage: r.error_message,
+    conflictPayload:
+      typeof r.conflict_payload_json === 'string'
+        ? JSON.parse(r.conflict_payload_json)
+        : r.conflict_payload_json,
+    createdAt: r.created_at,
+  }));
+}
+
+async function getSyncStatus(businessId) {
+  const [summaryRows, conflicts] = await Promise.all([
+    db.query(
+      `SELECT
+         MAX(CASE WHEN status = 'APPLIED' THEN created_at ELSE NULL END) AS last_sync_at,
+         SUM(CASE WHEN status = 'APPLIED' THEN 1 ELSE 0 END) AS applied_count,
+         SUM(CASE WHEN status = 'FAILED' THEN 1 ELSE 0 END) AS failed_count,
+         SUM(CASE WHEN status = 'CONFLICT' THEN 1 ELSE 0 END) AS conflict_count
+       FROM sync_logs
+       WHERE business_id = ?`,
+      [businessId]
+    ),
+    getConflicts(businessId),
+  ]);
+  const s = summaryRows[0] || {};
+  return {
+    lastSyncAt: s.last_sync_at || null,
+    appliedCount: Number(s.applied_count || 0),
+    failedCount: Number(s.failed_count || 0),
+    conflictCount: Number(s.conflict_count || 0),
+    pendingConflicts: conflicts,
+  };
+}
+
+async function retryFailedOperations(businessId, operationIds = []) {
+  if (Array.isArray(operationIds) && operationIds.length > 0) {
+    const placeholders = operationIds.map(() => '?').join(',');
+    const res = await db.query(
+      `DELETE FROM sync_logs WHERE business_id = ? AND status = 'FAILED' AND operation_id IN (${placeholders})`,
+      [businessId, ...operationIds]
+    );
+    return { clearedForRetry: res.affectedRows || 0 };
+  }
+  const failedRows = await db.query(
+    "SELECT operation_id, entity_type, entity_id, action, error_message, created_at FROM sync_logs WHERE business_id = ? AND status = 'FAILED' ORDER BY created_at DESC LIMIT 100",
     [businessId]
   );
   return {
-    lastSyncAt: latest?.last_sync_at || null,
-    pendingConflicts: conflicts,
+    retryableCount: failedRows.length,
+    failedOperations: failedRows,
   };
 }
 
 async function resolveConflict(businessId, userId, conflictId, resolution, ipAddress = null) {
   const rows = await db.query(
-    "SELECT * FROM sync_logs WHERE id = ? AND business_id = ? AND status = 'CONFLICT' LIMIT 1",
-    [conflictId, businessId]
+    "SELECT * FROM sync_logs WHERE (id = ? OR operation_id = ?) AND business_id = ? AND status = 'CONFLICT' LIMIT 1",
+    [conflictId, conflictId, businessId]
   );
   const log = rows[0];
   if (!log) throw new NotFoundError('Conflict not found');
@@ -275,20 +490,50 @@ async function resolveConflict(businessId, userId, conflictId, resolution, ipAdd
         payload.clientPayload,
         ipAddress
       );
+    } else if (log.entity_type === 'invoice') {
+      resolvedEntity = await invoicesService.upsertDraftInvoice(
+        businessId,
+        userId,
+        { ...payload.clientPayload, id: log.entity_id },
+        ipAddress
+      );
     }
   }
 
   await db.query(
     "UPDATE sync_logs SET status = 'APPLIED', error_message = ? WHERE id = ? AND business_id = ?",
-    [`RESOLVED:${resolution}`, conflictId, businessId]
+    [`RESOLVED:${resolution}`, log.id, businessId]
   );
 
   return { resolved: true, resolution, entity: resolvedEntity };
 }
 
+async function recordHeartbeat(businessId, userId, deviceUuid = null) {
+  if (deviceUuid) {
+    await db.query(
+      'UPDATE business_devices SET last_sync_at = NOW(3) WHERE business_id = ? AND device_id = ?',
+      [businessId, deviceUuid]
+    );
+  }
+  const [status] = await db.query(
+    "SELECT MAX(created_at) AS last_sync_at FROM sync_logs WHERE business_id = ? AND status = 'APPLIED'",
+    [businessId]
+  );
+  return {
+    reachable: true,
+    businessId,
+    userId,
+    serverTime: new Date().toISOString(),
+    lastSyncAt: status?.last_sync_at || null,
+  };
+}
+
 module.exports = {
   pushOperations,
   pullChanges,
+  getConflicts,
   getSyncStatus,
+  retryFailedOperations,
   resolveConflict,
+  recordHeartbeat,
 };

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/network/connectivity_service.dart';
 import '../../features/authentication/presentation/auth_controller.dart';
 import '../../features/business/presentation/business_controller.dart';
+import '../../features/synchronization/presentation/sync_controller.dart';
 import '../theme/app_theme.dart';
 import 'offline_banner.dart';
 
@@ -92,39 +94,65 @@ class AppShell extends ConsumerWidget {
           ),
         ),
         actions: [
-          Container(
-            margin: const EdgeInsets.symmetric(vertical: 12),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            decoration: BoxDecoration(
-              color: (auth.isOfflineSession
-                      ? AppColors.warningOrange
-                      : AppColors.successGreen)
-                  .withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  auth.isOfflineSession ? Icons.cloud_off_rounded : Icons.cloud_done_rounded,
-                  size: 13,
-                  color: auth.isOfflineSession
-                      ? AppColors.warningOrange
-                      : AppColors.successGreen,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  auth.isOfflineSession ? 'Offline' : 'Synced',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: auth.isOfflineSession
-                        ? AppColors.warningOrange
-                        : AppColors.successGreen,
+          Consumer(
+            builder: (context, ref, _) {
+              final conn = ref.watch(connectivityServiceProvider);
+              final sync = ref.watch(syncControllerProvider);
+              final hasAttention = sync.conflictCount > 0 || sync.failedCount > 0;
+              final Color badgeColor;
+              final IconData badgeIcon;
+              final String badgeText;
+
+              if (sync.isSyncing || conn.status == ConnectionStatus.syncing) {
+                badgeColor = AppColors.secondaryBlue;
+                badgeIcon = Icons.sync_rounded;
+                badgeText = 'Syncing';
+              } else if (hasAttention) {
+                badgeColor = AppColors.dangerRed;
+                badgeIcon = Icons.sync_problem_rounded;
+                badgeText = '${sync.conflictCount + sync.failedCount} Issue';
+              } else if (sync.pendingCount > 0) {
+                badgeColor = AppColors.warningOrange;
+                badgeIcon = Icons.cloud_upload_outlined;
+                badgeText = '${sync.pendingCount} Pending';
+              } else if (!conn.serverReachable) {
+                badgeColor = AppColors.warningOrange;
+                badgeIcon = Icons.cloud_off_rounded;
+                badgeText = 'Offline';
+              } else {
+                badgeColor = AppColors.successGreen;
+                badgeIcon = Icons.cloud_done_rounded;
+                badgeText = 'Online';
+              }
+
+              return InkWell(
+                onTap: () => context.push('/sync'),
+                borderRadius: BorderRadius.circular(20),
+                child: Container(
+                  margin: const EdgeInsets.symmetric(vertical: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: badgeColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(badgeIcon, size: 13, color: badgeColor),
+                      const SizedBox(width: 4),
+                      Text(
+                        badgeText,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: badgeColor,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              );
+            },
           ),
           IconButton(
             tooltip: 'Businesses',

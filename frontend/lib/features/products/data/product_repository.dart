@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -106,7 +107,7 @@ class ProductRepository {
       baseVersion: isCreate ? null : baseVersion,
       payload: {'name': name, if (description != null) 'description': description},
     );
-    await _syncRepo.syncNow(businessId);
+    unawaited(_syncRepo.syncNow(businessId));
     return CategoryModel(id: id, businessId: businessId, name: name, description: description);
   }
 
@@ -125,7 +126,7 @@ class ProductRepository {
       action: 'DELETE',
       payload: {'id': categoryId},
     );
-    await _syncRepo.syncNow(businessId);
+    unawaited(_syncRepo.syncNow(businessId));
   }
 
   Future<List<UnitModel>> listUnits(String businessId) async {
@@ -194,7 +195,7 @@ class ProductRepository {
       action: 'CREATE',
       payload: {'code': normalizedCode, 'name': name.trim()},
     );
-    await _syncRepo.syncNow(businessId);
+    unawaited(_syncRepo.syncNow(businessId));
     return UnitModel(id: id, businessId: businessId, code: normalizedCode, name: name.trim());
   }
 
@@ -212,7 +213,7 @@ class ProductRepository {
       action: 'DELETE',
       payload: {'id': unitId},
     );
-    await _syncRepo.syncNow(businessId);
+    unawaited(_syncRepo.syncNow(businessId));
   }
 
   Future<void> refreshProductsFromRemote(String businessId) async {
@@ -545,7 +546,7 @@ class ProductRepository {
       baseVersion: isCreate ? null : baseVersion,
       payload: payload,
     );
-    await _syncRepo.syncNow(businessId);
+    unawaited(_syncRepo.syncNow(businessId));
     return (await getLocalProductById(businessId, id))!;
   }
 
@@ -564,7 +565,7 @@ class ProductRepository {
       action: 'DELETE',
       payload: {'id': productId},
     );
-    await _syncRepo.syncNow(businessId);
+    unawaited(_syncRepo.syncNow(businessId));
   }
 
   Future<void> restoreProduct(String businessId, String productId) async {

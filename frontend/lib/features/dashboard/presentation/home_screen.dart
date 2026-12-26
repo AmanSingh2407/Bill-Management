@@ -5,6 +5,8 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../business/presentation/business_controller.dart';
+import '../../invoices/presentation/invoices_controller.dart';
+import '../../synchronization/presentation/sync_controller.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -13,6 +15,8 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final bizState = ref.watch(businessControllerProvider);
     final active = bizState.activeBusiness;
+    final invState = ref.watch(invoicesControllerProvider);
+    final syncState = ref.watch(syncControllerProvider);
 
     if (active == null) {
       return Center(
@@ -66,8 +70,18 @@ class HomeScreen extends ConsumerWidget {
       );
     }
 
+    final totalSalesPaise =
+        invState.invoices.fold<int>(0, (sum, inv) => sum + inv.grandTotalPaise);
+    final totalPaidPaise =
+        invState.payments.fold<int>(0, (sum, p) => sum + (p.isRefund ? -p.amountPaise : p.amountPaise));
+    final totalOutstandingPaise =
+        invState.invoices.fold<int>(0, (sum, inv) => sum + inv.balancePaise);
+
     return RefreshIndicator(
-      onRefresh: () => ref.read(businessControllerProvider.notifier).loadBusinesses(),
+      onRefresh: () async {
+        await ref.read(businessControllerProvider.notifier).loadBusinesses();
+        await ref.read(invoicesControllerProvider.notifier).load(syncRemote: false);
+      },
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -162,6 +176,17 @@ class HomeScreen extends ConsumerWidget {
               color: AppColors.textPrimary,
             ),
           ),
+          if (syncState.pendingCount > 0) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Includes ${syncState.pendingCount} unsynchronized local record(s) queued in SQLite.',
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.warningOrange,
+              ),
+            ),
+          ],
           const SizedBox(height: 10),
           GridView.count(
             shrinkWrap: true,
@@ -172,32 +197,32 @@ class HomeScreen extends ConsumerWidget {
             childAspectRatio: 1.75,
             children: [
               _KpiCard(
-                label: 'Total Sales',
-                value: MoneyUtils.formatPaise(0),
+                label: 'Prepared / Sales (${invState.invoices.length})',
+                value: MoneyUtils.formatPaise(totalSalesPaise),
                 icon: Icons.trending_up_rounded,
                 accent: AppColors.secondaryBlue,
-                onTap: () => context.push('/reports'),
+                onTap: () => context.go('/invoices'),
               ),
               _KpiCard(
                 label: 'Received Payments',
-                value: MoneyUtils.formatPaise(0),
+                value: MoneyUtils.formatPaise(totalPaidPaise < 0 ? 0 : totalPaidPaise),
                 icon: Icons.account_balance_wallet_outlined,
                 accent: AppColors.successGreen,
                 onTap: () => context.push('/payments'),
               ),
               _KpiCard(
                 label: 'Outstanding Balance',
-                value: MoneyUtils.formatPaise(0),
+                value: MoneyUtils.formatPaise(totalOutstandingPaise),
                 icon: Icons.pending_actions_rounded,
                 accent: AppColors.warningOrange,
-                onTap: () => context.push('/reports'),
+                onTap: () => context.go('/invoices'),
               ),
               _KpiCard(
-                label: 'Total Expenses',
-                value: MoneyUtils.formatPaise(0),
-                icon: Icons.receipt_outlined,
+                label: 'Sync Queue',
+                value: '${syncState.pendingCount} Pending',
+                icon: Icons.sync_rounded,
                 accent: AppColors.primaryNavy,
-                onTap: () => context.push('/expenses'),
+                onTap: () => context.push('/sync'),
               ),
             ],
           ),

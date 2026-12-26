@@ -11,10 +11,10 @@ class BusinessController extends StateNotifier<BusinessState> {
   final BusinessRepository _repo;
   final SecureStorageService _storage;
 
-  Future<void> loadBusinesses() async {
+  Future<void> loadBusinesses({String? userId}) async {
     state = state.copyWith(isLoading: true, clearError: true);
     try {
-      final list = await _repo.listBusinesses();
+      final list = await _repo.listBusinesses(currentUserId: userId);
       final savedId = await _storage.getActiveBusinessId();
       BusinessSummary? active;
       if (list.isNotEmpty) {

@@ -14,6 +14,9 @@ import '../../features/customers/presentation/customer_detail_screen.dart';
 import '../../features/customers/presentation/customer_form_screen.dart';
 import '../../features/customers/presentation/customers_screen.dart';
 import '../../features/dashboard/presentation/home_screen.dart';
+import '../../features/invoices/presentation/invoice_prep_screen.dart';
+import '../../features/invoices/presentation/invoices_list_screen.dart';
+import '../../features/invoices/presentation/payments_screen.dart';
 import '../../features/navigation/presentation/create_hub_screen.dart';
 import '../../features/navigation/presentation/module_page_scaffold.dart';
 import '../../features/navigation/presentation/more_screen.dart';
@@ -112,7 +115,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
       if (auth.isAuthenticated && isAuthRoute) {
         Future.microtask(
-          () => ref.read(businessControllerProvider.notifier).loadBusinesses(),
+          () => ref.read(businessControllerProvider.notifier).loadBusinesses(userId: auth.user?.id),
         );
         return '/home';
       }
@@ -207,50 +210,22 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/invoices/new',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, __) => const ModuleDetailPage(
-          title: 'New Invoice',
-          subtitle:
-              'Step-based GST & Non-GST invoice generator with live tax calculation, barcode scan, manual item entry, and PDF export.',
-          icon: Icons.receipt_long_rounded,
-          phaseLabel: 'PHASE 4 MODULE',
-          primaryActionLabel: 'Scan Product Barcode',
-          primaryActionRoute: '/barcode-scan',
-        ),
+        builder: (_, __) => const InvoicePrepScreen(),
       ),
       GoRoute(
         path: '/quotations/new',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, __) => const ModuleDetailPage(
-          title: 'New Quotation / Proforma',
-          subtitle:
-              'Create estimates, proforma invoices, and delivery challans with one-click conversion to finalized Tax Invoices.',
-          icon: Icons.request_quote_rounded,
-          phaseLabel: 'PHASE 4 MODULE',
-        ),
+        builder: (_, __) => const InvoicePrepScreen(initialType: 'QUOTATION'),
       ),
       GoRoute(
         path: '/payments',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, __) => const ModuleDetailPage(
-          title: 'Payments & Receipts',
-          subtitle:
-              'View verified payments, partial settlements, refunds, and generate payment receipts across Cash, UPI, Card, and Bank Transfer.',
-          icon: Icons.payments_outlined,
-          phaseLabel: 'PHASE 6 MODULE',
-          primaryActionLabel: 'Record Payment',
-          primaryActionRoute: '/payments/new',
-        ),
+        builder: (_, __) => const PaymentsListScreen(),
       ),
       GoRoute(
         path: '/payments/new',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, __) => const ModuleDetailPage(
-          title: 'Record Payment',
-          subtitle:
-              'Record verified partial or full invoice payments with automatic customer ledger and balance updates.',
-          icon: Icons.add_card_rounded,
-          phaseLabel: 'PHASE 6 MODULE',
-        ),
+        builder: (_, __) => const RecordPaymentScreen(),
       ),
       GoRoute(
         path: '/expenses',
@@ -322,13 +297,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/invoices',
-                builder: (_, __) => const TabListPlaceholder(
-                  title: 'Invoices & Bills',
-                  subtitle: 'Create GST Tax Invoices, Bills of Supply, Quotations & PDFs.',
-                  icon: Icons.receipt_long_outlined,
-                  actionLabel: 'Create New Invoice',
-                  actionRoute: '/invoices/new',
-                ),
+                builder: (_, __) => const InvoicesListScreen(),
               ),
             ],
           ),

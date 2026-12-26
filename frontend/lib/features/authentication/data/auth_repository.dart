@@ -1,38 +1,73 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
+import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
+import '../../../core/database/app_database.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/storage/secure_storage_service.dart';
 import '../domain/auth_models.dart';
 
 class AuthRepository {
-  AuthRepository(this._dio, this._apiClient, this._storage);
+  AuthRepository(this._db, this._dio, this._apiClient, this._storage);
 
+  final AppDatabase _db;
   final Dio _dio;
   final ApiClient _apiClient;
   final SecureStorageService _storage;
 
   Future<String> getOrCreateDeviceUuid() async {
-    final existing = await _storage.getDeviceUuid();
-    if (existing != null && existing.isNotEmpty) return existing;
-    final generated = const Uuid().v4();
-    await _storage.saveDeviceUuid(generated);
-    return generated;
+    var deviceUuid = await _storage.getDeviceUuid();
+    if (deviceUuid == null || deviceUuid.isEmpty) {
+      deviceUuid = const Uuid().v4();
+      await _storage.saveDeviceUuid(deviceUuid);
+    }
+    await _db.into(_db.deviceInformation).insertOnConflictUpdate(
+          DeviceInformationCompanion.insert(
+            deviceUuid: deviceUuid,
+            platform: const Value('ANDROID'),
+            appVersion: const Value('1.0.0'),
+          ),
+        );
+    return deviceUuid;
   }
 
   Future<AuthUser?> restoreCachedSession() async {
     final access = await _storage.getAccessToken();
+    if (access == null || access.isEmpty) return null;
+
     final userJson = await _storage.getUserJson();
-    if (access == null || access.isEmpty || userJson == null || userJson.isEmpty) {
-      return null;
+    if (userJson != null && userJson.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(userJson) as Map<String, dynamic>;
+        final user = AuthUser.fromJson(decoded);
+        await _cacheUser(user);
+        return user;
+      } catch (_) {}
     }
-    try {
-      final decoded = jsonDecode(userJson) as Map<String, dynamic>;
-      return AuthUser.fromJson(decoded);
-    } catch (_) {
-      return null;
-    }
+
+    final localUsers = await _db.select(_db.localUsers).get();
+    final first = localUsers.firstOrNull;
+    if (first == null) return null;
+    return AuthUser(
+      id: first.id,
+      fullName: first.fullName,
+      email: first.email,
+      phone: first.phone,
+    );
+  }
+
+  Future<void> _cacheUser(AuthUser user) async {
+    await _db.into(_db.localUsers).insertOnConflictUpdate(
+          LocalUsersCompanion.insert(
+            id: user.id,
+            fullName: user.fullName,
+            email: Value(user.email),
+            phone: Value(user.phone),
+            syncStatus: const Value('SYNCED'),
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
   }
 
   Future<AuthUser?> fetchCurrentUser() async {
@@ -40,6 +75,7 @@ class AuthRepository {
       final resp = await _dio.get('/auth/me');
       final user = AuthUser.fromJson(resp.data['data'] as Map<String, dynamic>);
       await _storage.saveUserJson(jsonEncode(user.toJson()));
+      await _cacheUser(user);
       return user;
     } on DioException catch (e) {
       throw _apiClient.mapDioError(e);
@@ -154,12 +190,14 @@ class AuthRepository {
       refreshToken: tokens['refreshToken'] as String,
     );
     await _storage.saveUserJson(jsonEncode(user.toJson()));
+    await _cacheUser(user);
     return user;
   }
 }
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return AuthRepository(
+    ref.watch(appDatabaseProvider),
     ref.watch(dioProvider),
     ref.watch(apiClientProvider),
     ref.watch(secureStorageProvider),

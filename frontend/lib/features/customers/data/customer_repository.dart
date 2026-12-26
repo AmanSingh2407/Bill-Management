@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
@@ -224,8 +225,8 @@ class CustomerRepository {
       payload: payload,
     );
 
-    // Attempt immediate background/online sync if reachable
-    await _syncRepo.syncNow(businessId);
+    // Trigger background sync without blocking offline UI responsiveness.
+    unawaited(_syncRepo.syncNow(businessId));
     final row = await (_db.select(_db.localCustomers)..where((t) => t.id.equals(id))).getSingle();
     return _fromLocal(row);
   }
@@ -290,7 +291,7 @@ class CustomerRepository {
       action: 'DELETE',
       payload: {'id': customerId},
     );
-    await _syncRepo.syncNow(businessId);
+    unawaited(_syncRepo.syncNow(businessId));
   }
 
   Future<void> restoreCustomer(String businessId, String customerId) async {
