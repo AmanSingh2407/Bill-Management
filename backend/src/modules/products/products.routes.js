@@ -2,6 +2,7 @@ const express = require('express');
 const multer = require('multer');
 const authJwt = require('../../middleware/authJwt');
 const { tenantGuard, requirePermission } = require('../../middleware/tenantGuard');
+const { enforceQuotaLimit } = require('../../middleware/entitlementGuard');
 const validate = require('../../middleware/validate');
 const { PERMISSIONS } = require('../../shared/permissions');
 const controller = require('./products.controller');
@@ -58,6 +59,7 @@ router.get('/', requirePermission(PERMISSIONS.PRODUCTS_READ), controller.list);
 router.post(
   '/',
   requirePermission(PERMISSIONS.PRODUCTS_WRITE),
+  enforceQuotaLimit('products'),
   validate(schemas.createProductSchema),
   controller.create
 );

@@ -157,14 +157,19 @@ class AppShell extends ConsumerWidget {
             },
           ),
           IconButton(
+            tooltip: 'Alerts & Notifications',
+            icon: const Icon(Icons.notifications_none_rounded),
+            onPressed: () => context.push('/notifications'),
+          ),
+          IconButton(
             tooltip: 'Businesses',
             icon: const Icon(Icons.swap_horiz_rounded),
             onPressed: () => context.push('/businesses'),
           ),
           IconButton(
-            tooltip: 'Account & Profile',
-            icon: const Icon(Icons.account_circle_outlined),
-            onPressed: () => context.push('/profile'),
+            tooltip: 'Settings & Theme',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => context.push('/settings'),
           ),
         ],
       ),

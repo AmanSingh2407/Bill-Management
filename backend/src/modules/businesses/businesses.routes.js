@@ -2,6 +2,7 @@ const express = require('express');
 const multer = require('multer');
 const authJwt = require('../../middleware/authJwt');
 const { tenantGuard, requirePermission } = require('../../middleware/tenantGuard');
+const { enforceQuotaLimit } = require('../../middleware/entitlementGuard');
 const validate = require('../../middleware/validate');
 const { PERMISSIONS } = require('../../shared/permissions');
 const controller = require('./businesses.controller');
@@ -46,7 +47,7 @@ router.get('/', controller.list);
  *       201:
  *         description: Created business details
  */
-router.post('/', validate(schemas.createBusinessSchema), controller.create);
+router.post('/', enforceQuotaLimit('businesses'), validate(schemas.createBusinessSchema), controller.create);
 
 router.get('/:id', tenantGuard, requirePermission(PERMISSIONS.BUSINESS_READ), controller.getOne);
 router.post('/:id/switch', tenantGuard, requirePermission(PERMISSIONS.BUSINESS_READ), controller.switchBusiness);

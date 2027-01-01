@@ -496,6 +496,314 @@ class LocalTemplateAssets extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+// === PHASE 6 SAAS, POS, INVENTORY, PURCHASES & ERP TABLES ===
+
+class LocalSubscriptions extends Table {
+  TextColumn get userId => text()();
+  TextColumn get planId => text().nullable()();
+  TextColumn get planCode => text().withDefault(const Constant('FREE'))();
+  TextColumn get planName => text().withDefault(const Constant('Starter Free'))();
+  TextColumn get status => text().withDefault(const Constant('ACTIVE'))();
+  TextColumn get billingCycle => text().withDefault(const Constant('MONTHLY'))();
+  TextColumn get entitlementsJson => text().withDefault(const Constant('{}'))();
+  TextColumn get limitsJson => text().withDefault(const Constant('{}'))();
+  TextColumn get usageJson => text().withDefault(const Constant('{}'))();
+  IntColumn get offlineGraceHours => integer().withDefault(const Constant(72))();
+  DateTimeColumn get endsAt => dateTime().nullable()();
+  DateTimeColumn get graceUntil => dateTime().nullable()();
+  DateTimeColumn get syncedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {userId};
+}
+
+class LocalBusinessCategories extends Table {
+  TextColumn get id => text()();
+  TextColumn get code => text()();
+  TextColumn get name => text()();
+  TextColumn get industryGroup => text()();
+  TextColumn get description => text().nullable()();
+  TextColumn get iconName => text().withDefault(const Constant('store'))();
+  TextColumn get defaultModulesJson => text().withDefault(const Constant('[]'))();
+  TextColumn get defaultUnitsJson => text().withDefault(const Constant('[]'))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class LocalBusinessModules extends Table {
+  TextColumn get id => text()();
+  TextColumn get businessId => text()();
+  TextColumn get moduleKey => text()();
+  TextColumn get label => text()();
+  TextColumn get entitlementKey => text().withDefault(const Constant('billing.basic'))();
+  BoolColumn get isEnabled => boolean().withDefault(const Constant(true))();
+  BoolColumn get isAllowedByPlan => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class LocalCustomFields extends Table {
+  TextColumn get id => text()();
+  TextColumn get businessId => text()();
+  TextColumn get entityType => text()();
+  TextColumn get fieldKey => text()();
+  TextColumn get label => text()();
+  TextColumn get fieldType => text().withDefault(const Constant('TEXT'))();
+  TextColumn get optionsJson => text().withDefault(const Constant('[]'))();
+  BoolColumn get isRequired => boolean().withDefault(const Constant(false))();
+  BoolColumn get showOnInvoice => boolean().withDefault(const Constant(false))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class LocalVendors extends Table {
+  TextColumn get id => text()();
+  TextColumn get businessId => text()();
+  TextColumn get name => text()();
+  TextColumn get phone => text().nullable()();
+  TextColumn get email => text().nullable()();
+  TextColumn get gstin => text().nullable()();
+  TextColumn get address => text().nullable()();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class LocalExpenses extends Table {
+  TextColumn get id => text()();
+  TextColumn get businessId => text()();
+  TextColumn get categoryId => text().nullable()();
+  TextColumn get categoryName => text().withDefault(const Constant('General'))();
+  TextColumn get vendorId => text().nullable()();
+  TextColumn get vendorName => text().nullable()();
+  TextColumn get title => text()();
+  IntColumn get amountPaise => integer()();
+  TextColumn get paymentMode => text().withDefault(const Constant('CASH'))();
+  TextColumn get expenseDate => text()();
+  TextColumn get notes => text().nullable()();
+  TextColumn get syncStatus => text().withDefault(const Constant('PENDING'))();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class LocalSuppliers extends Table {
+  TextColumn get id => text()();
+  TextColumn get businessId => text()();
+  TextColumn get name => text()();
+  TextColumn get companyName => text().nullable()();
+  TextColumn get phone => text().nullable()();
+  TextColumn get email => text().nullable()();
+  TextColumn get gstin => text().nullable()();
+  TextColumn get address => text().nullable()();
+  TextColumn get city => text().nullable()();
+  TextColumn get stateName => text().nullable()();
+  IntColumn get creditDays => integer().withDefault(const Constant(30))();
+  IntColumn get openingBalancePaise => integer().withDefault(const Constant(0))();
+  IntColumn get currentBalancePaise => integer().withDefault(const Constant(0))();
+  TextColumn get notes => text().nullable()();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  TextColumn get syncStatus => text().withDefault(const Constant('PENDING'))();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class LocalStockMovements extends Table {
+  TextColumn get id => text()();
+  TextColumn get businessId => text()();
+  TextColumn get productId => text()();
+  TextColumn get productName => text()();
+  TextColumn get movementType => text()();
+  RealColumn get quantityDelta => real()();
+  RealColumn get previousQty => real().withDefault(const Constant(0))();
+  RealColumn get resultingQty => real().withDefault(const Constant(0))();
+  TextColumn get warehouseId => text().nullable()();
+  TextColumn get referenceType => text().nullable()();
+  TextColumn get referenceId => text().nullable()();
+  TextColumn get notes => text().nullable()();
+  TextColumn get syncStatus => text().withDefault(const Constant('PENDING'))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class LocalStockBatches extends Table {
+  TextColumn get id => text()();
+  TextColumn get businessId => text()();
+  TextColumn get productId => text()();
+  TextColumn get productName => text()();
+  TextColumn get warehouseId => text().nullable()();
+  TextColumn get batchNumber => text()();
+  TextColumn get mfgDate => text().nullable()();
+  TextColumn get expiryDate => text().nullable()();
+  RealColumn get quantity => real().withDefault(const Constant(0))();
+  IntColumn get purchasePricePaise => integer().withDefault(const Constant(0))();
+  IntColumn get sellingPricePaise => integer().withDefault(const Constant(0))();
+  IntColumn get mrpPaise => integer().nullable()();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class LocalPurchases extends Table {
+  TextColumn get id => text()();
+  TextColumn get businessId => text()();
+  TextColumn get supplierId => text().nullable()();
+  TextColumn get supplierName => text().withDefault(const Constant('Direct Vendor'))();
+  TextColumn get docType => text().withDefault(const Constant('PURCHASE_INVOICE'))();
+  TextColumn get billNumber => text()();
+  TextColumn get billDate => text()();
+  TextColumn get status => text().withDefault(const Constant('RECEIVED'))();
+  IntColumn get subtotalPaise => integer().withDefault(const Constant(0))();
+  IntColumn get taxPaise => integer().withDefault(const Constant(0))();
+  IntColumn get discountPaise => integer().withDefault(const Constant(0))();
+  IntColumn get grandTotalPaise => integer().withDefault(const Constant(0))();
+  IntColumn get paidPaise => integer().withDefault(const Constant(0))();
+  IntColumn get balancePaise => integer().withDefault(const Constant(0))();
+  TextColumn get notes => text().nullable()();
+  TextColumn get syncStatus => text().withDefault(const Constant('PENDING'))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class LocalPurchaseItems extends Table {
+  TextColumn get id => text()();
+  TextColumn get purchaseId => text()();
+  TextColumn get productId => text().nullable()();
+  TextColumn get itemName => text()();
+  TextColumn get batchNumber => text().nullable()();
+  TextColumn get expiryDate => text().nullable()();
+  RealColumn get quantity => real().withDefault(const Constant(1))();
+  IntColumn get unitCostPaise => integer().withDefault(const Constant(0))();
+  IntColumn get gstRateBps => integer().withDefault(const Constant(0))();
+  IntColumn get lineTotalPaise => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class LocalPosRegisters extends Table {
+  TextColumn get id => text()();
+  TextColumn get businessId => text()();
+  TextColumn get branchId => text().nullable()();
+  TextColumn get name => text()();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class LocalPosShifts extends Table {
+  TextColumn get id => text()();
+  TextColumn get businessId => text()();
+  TextColumn get registerId => text().nullable()();
+  TextColumn get cashierUserId => text()();
+  TextColumn get status => text().withDefault(const Constant('OPEN'))();
+  IntColumn get openingCashPaise => integer().withDefault(const Constant(0))();
+  IntColumn get cashSalesPaise => integer().withDefault(const Constant(0))();
+  IntColumn get cashInPaise => integer().withDefault(const Constant(0))();
+  IntColumn get cashOutPaise => integer().withDefault(const Constant(0))();
+  IntColumn get expectedCashPaise => integer().withDefault(const Constant(0))();
+  IntColumn get actualCashPaise => integer().nullable()();
+  IntColumn get differencePaise => integer().withDefault(const Constant(0))();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get openedAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get closedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class LocalHeldCarts extends Table {
+  TextColumn get id => text()();
+  TextColumn get businessId => text()();
+  TextColumn get cartTitle => text()();
+  TextColumn get customerId => text().nullable()();
+  TextColumn get customerName => text().nullable()();
+  TextColumn get itemsJson => text().withDefault(const Constant('[]'))();
+  IntColumn get discountPaise => integer().withDefault(const Constant(0))();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class LocalBranches extends Table {
+  TextColumn get id => text()();
+  TextColumn get businessId => text()();
+  TextColumn get code => text()();
+  TextColumn get name => text()();
+  TextColumn get phone => text().nullable()();
+  TextColumn get addressLine1 => text().nullable()();
+  TextColumn get city => text().nullable()();
+  TextColumn get stateName => text().nullable()();
+  BoolColumn get isHeadOffice => boolean().withDefault(const Constant(false))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class LocalWarehouses extends Table {
+  TextColumn get id => text()();
+  TextColumn get businessId => text()();
+  TextColumn get branchId => text().nullable()();
+  TextColumn get code => text()();
+  TextColumn get name => text()();
+  TextColumn get address => text().nullable()();
+  BoolColumn get isPrimary => boolean().withDefault(const Constant(false))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class LocalAccounts extends Table {
+  TextColumn get id => text()();
+  TextColumn get businessId => text()();
+  TextColumn get code => text()();
+  TextColumn get name => text()();
+  TextColumn get accountType => text()();
+  IntColumn get balancePaise => integer().withDefault(const Constant(0))();
+  BoolColumn get isSystem => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class LocalJournalEntries extends Table {
+  TextColumn get id => text()();
+  TextColumn get businessId => text()();
+  TextColumn get entryDate => text()();
+  TextColumn get narration => text()();
+  TextColumn get linesJson => text().withDefault(const Constant('[]'))();
+  IntColumn get totalPaise => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(tables: [
   LocalUsers,
   LocalBusinesses,
@@ -514,6 +822,24 @@ class LocalTemplateAssets extends Table {
   LocalInvoiceTemplates,
   LocalTemplateVersions,
   LocalTemplateAssets,
+  LocalSubscriptions,
+  LocalBusinessCategories,
+  LocalBusinessModules,
+  LocalCustomFields,
+  LocalVendors,
+  LocalExpenses,
+  LocalSuppliers,
+  LocalStockMovements,
+  LocalStockBatches,
+  LocalPurchases,
+  LocalPurchaseItems,
+  LocalPosRegisters,
+  LocalPosShifts,
+  LocalHeldCarts,
+  LocalBranches,
+  LocalWarehouses,
+  LocalAccounts,
+  LocalJournalEntries,
   SyncOutbox,
   SyncMeta,
   SyncLogs,
@@ -524,7 +850,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -580,6 +906,38 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(localTemplateAssets);
             await customStatement(
               'CREATE INDEX IF NOT EXISTS idx_local_tpl_biz ON local_invoice_templates (business_id, is_default)',
+            );
+          }
+          if (from < 5) {
+            await m.createTable(localSubscriptions);
+            await m.createTable(localBusinessCategories);
+            await m.createTable(localBusinessModules);
+            await m.createTable(localCustomFields);
+            await m.createTable(localVendors);
+            await m.createTable(localExpenses);
+            await m.createTable(localSuppliers);
+            await m.createTable(localStockMovements);
+            await m.createTable(localStockBatches);
+            await m.createTable(localPurchases);
+            await m.createTable(localPurchaseItems);
+            await m.createTable(localPosRegisters);
+            await m.createTable(localPosShifts);
+            await m.createTable(localHeldCarts);
+            await m.createTable(localBranches);
+            await m.createTable(localWarehouses);
+            await m.createTable(localAccounts);
+            await m.createTable(localJournalEntries);
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_local_expenses_biz ON local_expenses (business_id, expense_date)',
+            );
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_local_suppliers_biz ON local_suppliers (business_id, name)',
+            );
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_local_stock_mov_biz ON local_stock_movements (business_id, product_id, created_at)',
+            );
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_local_batches_biz ON local_stock_batches (business_id, product_id, expiry_date)',
             );
           }
         },

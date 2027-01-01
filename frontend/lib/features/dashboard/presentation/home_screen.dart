@@ -266,10 +266,16 @@ class HomeScreen extends ConsumerWidget {
                 onTap: () => context.push('/customers/new'),
               ),
               _QuickActionCard(
-                icon: Icons.inventory_2_outlined,
-                label: s.t('addProduct'),
+                icon: Icons.point_of_sale_rounded,
+                label: 'POS Billing',
+                color: AppColors.secondaryBlue,
+                onTap: () => context.push('/pos'),
+              ),
+              _QuickActionCard(
+                icon: Icons.inventory_outlined,
+                label: 'Inventory',
                 color: AppColors.warningOrange,
-                onTap: () => context.push('/products/new'),
+                onTap: () => context.push('/inventory'),
               ),
               _QuickActionCard(
                 icon: Icons.payments_outlined,
@@ -287,7 +293,6 @@ class HomeScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           Card(
-            color: const Color(0xFFF8FAFC),
             child: InkWell(
               borderRadius: BorderRadius.circular(14),
               onTap: () => context.push('/team'),

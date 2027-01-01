@@ -7,6 +7,7 @@ import '../../features/authentication/presentation/register_screen.dart';
 import '../../features/authentication/presentation/splash_screen.dart';
 import '../../features/barcode/presentation/barcode_generator_screen.dart';
 import '../../features/barcode/presentation/barcode_scanner_screen.dart';
+import '../../features/branches/presentation/branches_warehouses_accounting_screen.dart';
 import '../../features/business/presentation/business_controller.dart';
 import '../../features/business/presentation/business_setup_screen.dart';
 import '../../features/business/presentation/businesses_screen.dart';
@@ -14,6 +15,10 @@ import '../../features/customers/presentation/customer_detail_screen.dart';
 import '../../features/customers/presentation/customer_form_screen.dart';
 import '../../features/customers/presentation/customers_screen.dart';
 import '../../features/dashboard/presentation/home_screen.dart';
+import '../../features/engagement/presentation/engagement_screens.dart';
+import '../../features/expenses/presentation/expenses_screen.dart';
+import '../../features/industry_modules/presentation/industry_modules_screen.dart';
+import '../../features/inventory/presentation/inventory_hub_screen.dart';
 import '../../features/invoices/presentation/invoice_detail_screen.dart';
 import '../../features/invoices/presentation/invoice_prep_screen.dart';
 import '../../features/invoices/presentation/invoices_list_screen.dart';
@@ -21,10 +26,16 @@ import '../../features/invoices/presentation/payments_screen.dart';
 import '../../features/navigation/presentation/create_hub_screen.dart';
 import '../../features/navigation/presentation/module_page_scaffold.dart';
 import '../../features/navigation/presentation/more_screen.dart';
+import '../../features/pos/presentation/pos_screen.dart';
 import '../../features/products/presentation/categories_units_screens.dart';
 import '../../features/products/presentation/product_detail_screen.dart';
 import '../../features/products/presentation/product_form_screen.dart';
 import '../../features/products/presentation/products_screen.dart';
+import '../../features/reports/presentation/reports_screen.dart';
+import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/settings/presentation/team_management_screen.dart';
+import '../../features/subscriptions/presentation/subscriptions_screen.dart';
+import '../../features/suppliers/presentation/suppliers_and_purchases_screen.dart';
 import '../../features/synchronization/presentation/sync_status_screen.dart';
 import '../../features/templates/presentation/templates_gallery_screen.dart';
 import '../l10n/language_selector_screen.dart';
@@ -249,37 +260,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/expenses',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, __) => const ModuleDetailPage(
-          title: 'Expenses & Vendors',
-          subtitle:
-              'Log business expenses, vendor bills, payment modes, and receipt attachments.',
-          icon: Icons.receipt_outlined,
-          phaseLabel: 'PHASE 6 MODULE',
-          primaryActionLabel: 'Record Expense',
-          primaryActionRoute: '/expenses/new',
-        ),
+        builder: (_, __) => const ExpensesScreen(),
       ),
       GoRoute(
         path: '/expenses/new',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, __) => const ModuleDetailPage(
-          title: 'Add Expense',
-          subtitle:
-              'Categorize operating expenses, link vendors, and attach receipt images.',
-          icon: Icons.note_add_outlined,
-          phaseLabel: 'PHASE 6 MODULE',
-        ),
+        builder: (_, __) => const ExpensesScreen(openAddInitially: true),
       ),
       GoRoute(
         path: '/reports',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, __) => const ModuleDetailPage(
-          title: 'Reports & GST Analytics',
-          subtitle:
-              'Daily/Monthly/Yearly sales charts, GSTR summaries, outstanding receivables, profit estimates, and CSV/Excel/PDF exports.',
-          icon: Icons.bar_chart_rounded,
-          phaseLabel: 'PHASE 6 MODULE',
-        ),
+        builder: (_, __) => const ReportsScreen(),
       ),
       GoRoute(
         path: '/templates',
@@ -289,13 +280,67 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/team',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, __) => const ModuleDetailPage(
-          title: 'Team, Roles & Audit Logs',
-          subtitle:
-              'Manage Owner, Admin, Accountant, Salesperson, and Viewer permissions and inspect business audit trails.',
-          icon: Icons.admin_panel_settings_outlined,
-          phaseLabel: 'PHASE 7 MODULE',
-        ),
+        builder: (_, __) => const TeamManagementScreen(),
+      ),
+      GoRoute(
+        path: '/pos',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const PosScreen(),
+      ),
+      GoRoute(
+        path: '/inventory',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const InventoryHubScreen(),
+      ),
+      GoRoute(
+        path: '/suppliers',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const SuppliersAndPurchasesScreen(initialTab: 1),
+      ),
+      GoRoute(
+        path: '/purchases',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const SuppliersAndPurchasesScreen(initialTab: 0),
+      ),
+      GoRoute(
+        path: '/branches',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const BranchesWarehousesScreen(),
+      ),
+      GoRoute(
+        path: '/warehouses',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const BranchesWarehousesScreen(),
+      ),
+      GoRoute(
+        path: '/accounting',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const AccountingScreen(),
+      ),
+      GoRoute(
+        path: '/subscriptions',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const SubscriptionsScreen(),
+      ),
+      GoRoute(
+        path: '/industry-modules',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const IndustryModulesScreen(),
+      ),
+      GoRoute(
+        path: '/notifications',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        path: '/support',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const SupportScreen(),
+      ),
+      GoRoute(
+        path: '/settings',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const SettingsScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>

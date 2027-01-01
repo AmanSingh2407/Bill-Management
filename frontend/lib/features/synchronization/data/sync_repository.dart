@@ -38,9 +38,11 @@ class SyncRepository {
     'category': 2,
     'unit': 3,
     'customer': 4,
-    'product': 5,
-    'invoice': 6,
-    'payment': 7,
+    'supplier': 5,
+    'product': 6,
+    'invoice': 7,
+    'payment': 8,
+    'expense': 9,
   };
 
   Future<void> enqueueOperation({

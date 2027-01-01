@@ -3,6 +3,7 @@ const multer = require('multer');
 const { z } = require('zod');
 const authJwt = require('../../middleware/authJwt');
 const { tenantGuard, requirePermission } = require('../../middleware/tenantGuard');
+const { requireEntitlement, enforceQuotaLimit } = require('../../middleware/entitlementGuard');
 const validate = require('../../middleware/validate');
 const { PERMISSIONS } = require('../../shared/permissions');
 const templatesService = require('./templates.service');
@@ -35,7 +36,12 @@ router.get('/', requirePermission(PERMISSIONS.TEMPLATES_READ), async (req, res, 
   }
 });
 
-router.post('/', requirePermission(PERMISSIONS.TEMPLATES_WRITE), async (req, res, next) => {
+router.post(
+  '/',
+  requirePermission(PERMISSIONS.TEMPLATES_WRITE),
+  requireEntitlement('invoice.custom_designer'),
+  enforceQuotaLimit('templates'),
+  async (req, res, next) => {
   try {
     const created = await templatesService.createTemplate(
       req.tenant.businessId,

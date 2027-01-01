@@ -16,6 +16,8 @@ const ENTITY_WRITE_PERMISSION = Object.freeze({
   template: PERMISSIONS.TEMPLATES_WRITE,
   invoice: PERMISSIONS.INVOICES_CREATE,
   payment: PERMISSIONS.PAYMENTS_WRITE,
+  expense: PERMISSIONS.EXPENSES_WRITE,
+  supplier: PERMISSIONS.EXPENSES_WRITE,
 });
 
 async function recordSyncLog(
@@ -273,6 +275,70 @@ async function pushOperations(
             ipAddress
           );
         }
+      } else if (op.entityType === 'expense') {
+        const p = op.payload || {};
+        if (op.action === 'CREATE' || op.action === 'UPDATE') {
+          await db.query(
+            `INSERT INTO expenses (id, business_id, category_id, vendor_id, recorded_by, title, amount_paise, payment_mode, expense_date, notes)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE
+               title = VALUES(title), amount_paise = VALUES(amount_paise),
+               payment_mode = VALUES(payment_mode), expense_date = VALUES(expense_date),
+               notes = VALUES(notes), version = version + 1`,
+            [
+              op.entityId,
+              businessId,
+              p.categoryId || null,
+              p.vendorId || null,
+              userId,
+              p.title || 'Expense',
+              Number(p.amountPaise || 0),
+              p.paymentMode || 'CASH',
+              p.expenseDate || new Date().toISOString().slice(0, 10),
+              p.notes || null,
+            ]
+          );
+          const rows = await db.query('SELECT * FROM expenses WHERE id = ? LIMIT 1', [op.entityId]);
+          entity = rows[0] || { id: op.entityId };
+        } else if (op.action === 'DELETE') {
+          await db.query(
+            'UPDATE expenses SET deleted_at = NOW(3), version = version + 1 WHERE id = ? AND business_id = ?',
+            [op.entityId, businessId]
+          );
+          entity = { deactivated: true, id: op.entityId };
+        }
+      } else if (op.entityType === 'supplier') {
+        const p = op.payload || {};
+        if (op.action === 'CREATE' || op.action === 'UPDATE') {
+          await db.query(
+            `INSERT INTO suppliers (id, business_id, name, company_name, phone, email, gstin, city, state_name, credit_days, notes)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE
+               name = VALUES(name), company_name = VALUES(company_name), phone = VALUES(phone),
+               email = VALUES(email), gstin = VALUES(gstin), city = VALUES(city), version = version + 1`,
+            [
+              op.entityId,
+              businessId,
+              p.name || 'Supplier',
+              p.companyName || null,
+              p.phone || null,
+              p.email || null,
+              p.gstin || null,
+              p.city || null,
+              p.stateName || null,
+              Number(p.creditDays || 30),
+              p.notes || null,
+            ]
+          );
+          const rows = await db.query('SELECT * FROM suppliers WHERE id = ? LIMIT 1', [op.entityId]);
+          entity = rows[0] || { id: op.entityId };
+        } else if (op.action === 'DELETE') {
+          await db.query(
+            'UPDATE suppliers SET is_active = 0, deleted_at = NOW(3), version = version + 1 WHERE id = ? AND business_id = ?',
+            [op.entityId, businessId]
+          );
+          entity = { deactivated: true, id: op.entityId };
+        }
       }
 
       await recordSyncLog(businessId, userId, deviceId, op, 'APPLIED', null, null, existingLog.length > 0);
@@ -345,6 +411,8 @@ async function pullChanges(businessId, since = null, limit = 500) {
     invoicePayments,
     invoiceTemplates,
     templateVersions,
+    expenses,
+    suppliers,
   ] = await Promise.all([
     db.query(
       'SELECT * FROM customers WHERE business_id = ? AND updated_at > ? ORDER BY updated_at ASC LIMIT ?',
@@ -394,6 +462,14 @@ async function pullChanges(businessId, since = null, limit = 500) {
       'SELECT * FROM template_versions WHERE business_id = ? AND created_at > ? ORDER BY created_at ASC LIMIT ?',
       [businessId, validSince, maxRows]
     ),
+    db.query(
+      'SELECT * FROM expenses WHERE business_id = ? AND updated_at > ? ORDER BY updated_at ASC LIMIT ?',
+      [businessId, validSince, maxRows]
+    ),
+    db.query(
+      'SELECT id, business_id, name, company_name, phone, email, gstin, city, state_name, current_balance_paise, is_active, version, updated_at, deleted_at FROM suppliers WHERE business_id = ? AND updated_at > ? ORDER BY updated_at ASC LIMIT ?',
+      [businessId, validSince, maxRows]
+    ),
   ]);
 
   let invoiceItems = [];
@@ -427,6 +503,8 @@ async function pullChanges(businessId, since = null, limit = 500) {
     invoicePayments,
     invoiceTemplates,
     templateVersions,
+    expenses,
+    suppliers,
   };
 }
 

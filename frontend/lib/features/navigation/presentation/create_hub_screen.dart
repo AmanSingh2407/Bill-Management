@@ -15,6 +15,13 @@ class CreateHubScreen extends ConsumerWidget {
 
     final items = [
       (
+        icon: Icons.point_of_sale_rounded,
+        color: AppColors.secondaryBlue,
+        title: 'POS Billing Counter',
+        subtitle: 'Rapid scan-to-cart, hold carts & split payments',
+        route: '/pos',
+      ),
+      (
         icon: Icons.receipt_long_rounded,
         color: AppColors.primaryNavy,
         title: s.t('newInvoiceTitle'),
@@ -70,10 +77,16 @@ class CreateHubScreen extends ConsumerWidget {
         subtitle: s.t('recordExpenseSub'),
         route: '/expenses/new',
       ),
+      (
+        icon: Icons.add_shopping_cart_rounded,
+        color: const Color(0xFF0369A1),
+        title: 'Record Purchase / PO',
+        subtitle: 'Restock inventory & update supplier AP ledger',
+        route: '/purchases',
+      ),
     ];
 
     return Scaffold(
-      backgroundColor: AppColors.lightBackground,
       appBar: AppBar(title: Text(s.t('createNewDoc'))),
       body: ListView(
         padding: const EdgeInsets.all(16),

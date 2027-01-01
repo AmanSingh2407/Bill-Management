@@ -328,6 +328,9 @@ function createPhase3MockPool() {
     if (norm.startsWith('SELECT * FROM invoice_payments WHERE business_id = ? AND updated_at > ?')) {
       return [state.invoice_payments.filter((p) => p.business_id === params[0])];
     }
+    if (norm.startsWith('SELECT * FROM expenses WHERE business_id = ?') || norm.includes('FROM suppliers WHERE business_id = ?')) {
+      return [[]];
+    }
 
     throw new Error(`Unhandled Phase 3 mock SQL: ${norm}`);
   }

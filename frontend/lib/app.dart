@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/constants/app_constants.dart';
 import 'core/l10n/app_strings.dart';
 import 'core/l10n/locale_controller.dart';
+import 'core/entitlements/entitlement_service.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/authentication/presentation/auth_controller.dart';
@@ -32,12 +33,14 @@ class SmartBillingApp extends ConsumerWidget {
           ref.read(customersControllerProvider.notifier).load(syncRemote: false);
           ref.read(productsControllerProvider.notifier).load(syncRemote: false);
           ref.read(invoicesControllerProvider.notifier).load(syncRemote: false);
+          ref.read(entitlementControllerProvider.notifier).loadAll(syncRemote: true);
         });
       }
     });
 
     final router = ref.watch(routerProvider);
     final locale = ref.watch(localeControllerProvider);
+    final themeMode = ref.watch(themeControllerProvider);
 
     return MaterialApp.router(
       title: AppConstants.appName,
@@ -50,7 +53,8 @@ class SmartBillingApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       theme: AppTheme.light(),
-      themeMode: ThemeMode.light,
+      darkTheme: AppTheme.dark(),
+      themeMode: themeMode,
       routerConfig: router,
     );
   }

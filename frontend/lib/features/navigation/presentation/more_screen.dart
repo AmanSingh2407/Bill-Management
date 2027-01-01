@@ -29,20 +29,36 @@ class MoreScreen extends ConsumerWidget {
         ],
       ),
       (
+        heading: 'POS & Supply Chain',
+        entries: [
+          (Icons.point_of_sale_rounded, 'POS Billing Terminal', 'Fast counter checkout, shifts & held carts', '/pos'),
+          (Icons.inventory_outlined, 'Inventory Hub & Stock Ledger', 'Movements, FEFO batches, expiry & serials', '/inventory'),
+          (Icons.shopping_cart_checkout_rounded, 'Purchases & PO', 'Purchase invoices, orders & returns', '/purchases'),
+          (Icons.local_shipping_outlined, 'Suppliers & AP Ledger', 'Supplier directory & payable balances', '/suppliers'),
+        ],
+      ),
+      (
         heading: s.t('financeHeading'),
         entries: [
           (Icons.payments_outlined, s.t('paymentsReceipts'), s.t('paymentsReceiptsSub'), '/payments'),
           (Icons.receipt_outlined, s.t('expensesVendors'), s.t('expensesVendorsSub'), '/expenses'),
+          (Icons.account_balance_outlined, 'Accounting & General Ledger', 'Chart of accounts & journal vouchers', '/accounting'),
           (Icons.bar_chart_rounded, s.t('reportsGst'), s.t('reportsGstSub'), '/reports'),
         ],
       ),
       (
         heading: s.t('adminHeading'),
         entries: [
-          (Icons.translate_rounded, s.t('appLanguage'), '${activeLang.nativeName} (${activeLang.englishName})', '/language'),
+          (Icons.workspace_premium_outlined, 'SaaS Plan & Usage Quotas', 'View limits, entitlements & upgrade plan', '/subscriptions'),
+          (Icons.tune_rounded, '35 Categories & Custom Fields', 'Configure industry modules & custom fields', '/industry-modules'),
+          (Icons.warehouse_outlined, 'Branches & Warehouses', 'Multi-branch & warehouse stock locations', '/branches'),
           (Icons.design_services_outlined, s.t('invoiceTemplates'), s.t('invoiceTemplatesSub'), '/templates'),
           (Icons.admin_panel_settings_outlined, s.t('teamPerms'), s.t('teamPermsSub'), '/team'),
+          (Icons.notifications_none_rounded, 'Alerts & Notifications', 'Low-stock & overdue invoice reminders', '/notifications'),
+          (Icons.support_agent_rounded, 'Help & Support Tickets', 'Contact support & track tickets', '/support'),
+          (Icons.translate_rounded, s.t('appLanguage'), '${activeLang.nativeName} (${activeLang.englishName})', '/language'),
           (Icons.sync_rounded, s.t('offlineSync'), s.t('offlineSyncSub'), '/sync'),
+          (Icons.settings_outlined, 'App Settings & Theme', 'Light/Dark mode, billing prefs & JSON backup', '/settings'),
           (Icons.person_outline_rounded, s.t('accountProfile'), user?.email ?? user?.phone ?? 'Session settings', '/profile'),
         ],
       ),

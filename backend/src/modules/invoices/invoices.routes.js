@@ -2,6 +2,7 @@ const express = require('express');
 const { z } = require('zod');
 const authJwt = require('../../middleware/authJwt');
 const { tenantGuard, requirePermission } = require('../../middleware/tenantGuard');
+const { enforceQuotaLimit } = require('../../middleware/entitlementGuard');
 const validate = require('../../middleware/validate');
 const { PERMISSIONS } = require('../../shared/permissions');
 const invoicesService = require('./invoices.service');
@@ -154,6 +155,7 @@ router.post(
 router.post(
   '/',
   requirePermission(PERMISSIONS.INVOICES_CREATE),
+  enforceQuotaLimit('monthlyInvoices'),
   validate(upsertDraftSchema),
   async (req, res, next) => {
     try {
